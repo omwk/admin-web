@@ -49,6 +49,12 @@ export const componentRegistry: ComponentRecordType = {
     import('#/views/open-platform/calls/index.vue'),
   'open-platform/usage/index': () =>
     import('#/views/open-platform/usage/index.vue'),
+  'integration/definitions/index': () =>
+    import('#/views/integration/definitions/index.vue'),
+  'integration/endpoints/index': () =>
+    import('#/views/integration/endpoints/index.vue'),
+  'integration/calls/index': () =>
+    import('#/views/integration/calls/index.vue'),
   'trade/order/index': placeholder,
   'crm/customer/index': placeholder,
   'crm/inquiry/index': placeholder,
