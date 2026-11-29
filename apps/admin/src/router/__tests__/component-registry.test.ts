@@ -10,6 +10,16 @@ import backend from './fixtures/backend-seed-menus.json';
 afterEach(() => vi.restoreAllMocks());
 
 describe('menu component registry contract', () => {
+  it('registers the integration console pages from the backend menu catalogue', () => {
+    expect(componentRegistry['integration/definitions/index']).toBeTypeOf(
+      'function',
+    );
+    expect(componentRegistry['integration/endpoints/index']).toBeTypeOf(
+      'function',
+    );
+    expect(componentRegistry['integration/calls/index']).toBeTypeOf('function');
+  });
+
   it('stores only shorthand keys and resolves every registered loader exactly', () => {
     for (const [key, loader] of Object.entries(componentRegistry)) {
       expect(key).toMatch(/^[\w-]+(?:\/[\w-]+)+$/);
