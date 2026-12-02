@@ -16,27 +16,41 @@ import {
   Form,
   Input,
   InputNumber,
+  message,
   Switch,
 } from 'ant-design-vue';
 
-import { debugIntegrationEndpointApi } from '#/api/core/integration';
+import {
+  debugIntegrationEndpointApi,
+  getIntegrationEndpointApi,
+  updateIntegrationEndpointApi,
+} from '#/api/core/integration';
 
 import { integrationErrorMessage } from '../shared/error';
 import { endpointDebugValues } from '../shared/options';
+import { prepareResponseSample } from './response-sample';
 
 const props = defineProps<{
+  canManage: boolean;
   endpoint?: IntegrationEndpoint;
   integrationHeaders?: IntegrationHeaders;
   integrationId?: number;
   open: boolean;
 }>();
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: []; sampleSaved: [] }>();
 const values = reactive<Record<string, boolean | number | string | undefined>>(
-  {},
+  Object.create(null),
 );
 const busy = ref(false);
+const saving = ref(false);
+const sampleSaved = ref(false);
 const error = ref('');
 const result = ref<IntegrationDebugResult>();
+const sample = computed(() =>
+  props.canManage && result.value
+    ? prepareResponseSample(result.value)
+    : undefined,
+);
 const requestHeaders = computed(() => {
   const configured = new Set(
     [
@@ -71,6 +85,7 @@ watch(
     }
     error.value = '';
     result.value = undefined;
+    sampleSaved.value = false;
   },
   { immediate: true },
 );
@@ -102,15 +117,17 @@ function setText(name: string, event: Event) {
 async function send() {
   const endpoint = props.endpoint;
   const integrationId = props.integrationId;
-  if (!endpoint || integrationId === undefined || busy.value) return;
+  if (!endpoint || integrationId === undefined || busy.value || saving.value)
+    return;
+  error.value = '';
+  result.value = undefined;
+  sampleSaved.value = false;
   const missing = endpoint.parameters.find(isMissing);
   if (missing) {
     error.value = `请填写必填参数：${missing.name}`;
     return;
   }
   busy.value = true;
-  error.value = '';
-  result.value = undefined;
   try {
     result.value = await debugIntegrationEndpointApi(
       integrationId,
@@ -121,6 +138,71 @@ async function send() {
     error.value = integrationErrorMessage(error_);
   } finally {
     busy.value = false;
+  }
+}
+
+async function saveSample() {
+  const endpoint = props.endpoint;
+  const integrationId = props.integrationId;
+  const candidate = sample.value;
+  if (
+    !endpoint ||
+    integrationId === undefined ||
+    candidate?.kind !== 'ready' ||
+    busy.value ||
+    saving.value ||
+    sampleSaved.value
+  )
+    return;
+
+  saving.value = true;
+  error.value = '';
+  try {
+    const {
+      body_template,
+      code,
+      cursor_path,
+      external_id_path,
+      headers,
+      items_path,
+      method,
+      name,
+      offset_param,
+      pagination_mode,
+      parameters,
+      path,
+      resource,
+      response_notes,
+      status,
+    } = await getIntegrationEndpointApi(integrationId, endpoint.id);
+    await updateIntegrationEndpointApi(integrationId, endpoint.id, {
+      body_template,
+      code,
+      cursor_path,
+      external_id_path,
+      headers,
+      items_path,
+      method,
+      name,
+      offset_param,
+      pagination_mode,
+      parameters,
+      path,
+      resource,
+      response_notes,
+      response_sample: candidate.value,
+      status,
+    });
+    sampleSaved.value = true;
+    const size = (candidate.bytes / 1024).toLocaleString('zh-CN', {
+      maximumFractionDigits: 3,
+    });
+    message.success(`已保存为样例（${size} KB）`);
+    emit('sampleSaved');
+  } catch (error_) {
+    error.value = integrationErrorMessage(error_);
+  } finally {
+    saving.value = false;
   }
 }
 
@@ -136,6 +218,8 @@ function close() {
     :open="open"
     :title="endpoint ? `调试 · ${endpoint.code}` : '调试端点'"
     :width="720"
+    :closable="!busy && !saving"
+    :keyboard="!busy && !saving"
     :mask-closable="false"
     @close="close"
   >
@@ -153,9 +237,13 @@ function close() {
         :label="`${parameter.name} · ${parameter.in}${parameter.required ? ' · 必填' : ''}`"
         :required="parameter.required"
       >
+        <p v-if="parameter.description" class="mb-2 text-xs text-gray-500">
+          {{ parameter.description }}
+        </p>
         <InputNumber
-          v-if="parameter.type === 'number'"
+          v-if="parameter.type === 'number' || parameter.type === 'integer'"
           :value="inputNumber(parameter.name)"
+          :precision="parameter.type === 'integer' ? 0 : undefined"
           :placeholder="parameter.example"
           class="w-full"
           @change="
@@ -187,7 +275,12 @@ function close() {
         description="此端点未声明参数"
       />
     </Form>
-    <Button type="primary" :loading="busy" :disabled="!endpoint" @click="send">
+    <Button
+      type="primary"
+      :loading="busy"
+      :disabled="!endpoint || saving"
+      @click="send"
+    >
       发送调试请求
     </Button>
     <div v-if="result" class="mt-6 border-t pt-4">
@@ -218,6 +311,30 @@ function close() {
         show-icon
         class="mb-3"
       />
+      <div v-if="canManage" class="mb-3 space-y-2">
+        <Button
+          :disabled="sample?.kind !== 'ready' || sampleSaved"
+          :loading="saving"
+          @click="saveSample"
+        >
+          保存为响应样例
+        </Button>
+        <p class="text-xs text-gray-500">
+          样例只用于文档与占位提示，不参与同步。
+        </p>
+        <Alert
+          v-if="sample?.kind === 'too-large'"
+          message="响应过大，请手工精简"
+          type="warning"
+          show-icon
+        />
+        <Alert
+          v-else-if="sample?.kind === 'ready' && sample.truncated"
+          message="响应样例超过 32 KB，保存时将截断，仅保留开头可组成合法 JSON 的部分。"
+          type="warning"
+          show-icon
+        />
+      </div>
       <pre
         class="max-h-[45vh] overflow-auto whitespace-pre-wrap break-all rounded border p-3"
         >{{ responseText || '（空响应）' }}</pre>

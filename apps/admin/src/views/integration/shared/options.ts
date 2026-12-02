@@ -53,7 +53,9 @@ export function validateCredentials(
 export function validateEndpointParameters(
   parameters: IntegrationParameter[],
 ): string {
-  const names = parameters.map(({ name }) => name.trim());
+  const names = parameters.map(({ in: location, name }) =>
+    location === 'path' ? name : name.trim(),
+  );
   if (names.some((name) => !name)) return '参数名称不能为空';
   if (new Set(names).size !== names.length) return '参数名称不能重复';
   return '';
@@ -70,11 +72,11 @@ export function endpointDebugValues(
   parameters: IntegrationParameter[],
   values: Record<string, boolean | number | string | undefined>,
 ): Record<string, boolean | number | string> {
-  const result: Record<string, boolean | number | string> = {};
+  const result: Record<string, boolean | number | string> = Object.create(null);
   for (const { name, type } of parameters) {
     const value = values[name];
     if (value === undefined || value === '') continue;
-    if (type === 'number') {
+    if (type === 'number' || type === 'integer') {
       const numberValue = typeof value === 'number' ? value : Number(value);
       if (Number.isFinite(numberValue)) result[name] = numberValue;
     } else if (type === 'boolean') {

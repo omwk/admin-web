@@ -9,7 +9,11 @@ export type IntegrationAuthType =
 export type IntegrationStatus = 'active' | 'disabled';
 export type IntegrationMethod = 'DELETE' | 'GET' | 'PATCH' | 'POST' | 'PUT';
 export type IntegrationParameterLocation = 'body' | 'path' | 'query';
-export type IntegrationParameterType = 'boolean' | 'number' | 'string';
+export type IntegrationParameterType =
+  | 'boolean'
+  | 'integer'
+  | 'number'
+  | 'string';
 export type IntegrationPaginationMode = 'cursor' | 'none' | 'offset';
 
 export type IntegrationCredentials = Record<string, string>;
@@ -68,34 +72,26 @@ export interface IntegrationParameter {
   type: IntegrationParameterType;
 }
 
-export interface IntegrationEndpoint {
-  body_template?: unknown;
-  code: string;
-  cursor_path?: null | string;
-  headers?: IntegrationHeaders;
+export interface IntegrationEndpoint extends IntegrationEndpointInput {
   id: number;
   integration_id: number;
-  method: IntegrationMethod;
-  name: string;
-  offset_param?: null | string;
-  pagination_mode: IntegrationPaginationMode;
-  parameters: IntegrationParameter[];
-  path: string;
-  response_sample?: unknown;
-  status: IntegrationStatus;
 }
 
 export interface IntegrationEndpointInput {
   body_template?: unknown;
   code: string;
   cursor_path?: null | string;
+  external_id_path?: string;
   headers?: IntegrationHeaders;
+  items_path?: string;
   method: IntegrationMethod;
   name: string;
   offset_param?: null | string;
   pagination_mode: IntegrationPaginationMode;
   parameters: IntegrationParameter[];
   path: string;
+  resource?: string;
+  response_notes?: Record<string, string>;
   response_sample?: unknown;
   status: IntegrationStatus;
 }

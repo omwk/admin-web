@@ -1,0 +1,149 @@
+{
+  "backend": "ddc2534 (version=46 dirty=false)",
+  "checks": {
+    "1": {
+      "path": "/api/x/{id}/{type}",
+      "rows": ["id", "type"],
+      "readonly": true,
+      "type": "string",
+      "required": true,
+      "locationLocked": true,
+      "deleteUnavailable": true
+    },
+    "2": {
+      "path": "/api/x/{id}",
+      "rows": ["id"]
+    },
+    "3": {
+      "converted": "id",
+      "example": "order-42",
+      "description": "外部系统中的订单编号",
+      "notices": 1
+    },
+    "4": {
+      "options": ["Query", "Body"]
+    },
+    "5": {
+      "post": 201,
+      "description": "外部系统中的订单编号",
+      "screenshots": ["05-description-edit.png", "05-description-debug.png"]
+    },
+    "6": {
+      "placeholders": ["order-42", "例如：normal"],
+      "initialValues": ["", ""]
+    },
+    "7": {
+      "debugStatus": 200,
+      "putStatus": 200,
+      "reopened": {
+        "id": "order-42",
+        "ok": true,
+        "mode": "normal"
+      },
+      "prettyBytes": 56,
+      "screenshot": "07-sample-edit.png"
+    },
+    "8": [
+      {
+        "mode": "bad",
+        "status": 422,
+        "sampleDisabled": true
+      },
+      {
+        "mode": "down",
+        "status": 503,
+        "sampleDisabled": true
+      },
+      {
+        "mode": "text",
+        "status": 200,
+        "sampleDisabled": true
+      },
+      {
+        "mode": "empty",
+        "status": 204,
+        "sampleDisabled": true
+      }
+    ],
+    "9": {
+      "sourceBytes": 51081,
+      "savedBytes": 29803,
+      "savedItems": 7,
+      "putStatus": 200,
+      "warning": true,
+      "unfitDisabled": true,
+      "serverTruncatedUnparseableDisabled": true,
+      "screenshot": "09-truncation.png"
+    },
+    "10": {
+      "compared": [
+        "id",
+        "integration_id",
+        "code",
+        "name",
+        "method",
+        "path",
+        "headers",
+        "parameters",
+        "body_template",
+        "response_notes",
+        "pagination_mode",
+        "cursor_path",
+        "resource",
+        "items_path",
+        "external_id_path",
+        "status",
+        "created_at"
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "location": "path"
+        },
+        {
+          "name": "mode",
+          "location": "query"
+        }
+      ],
+      "pagination": "cursor",
+      "cursor": "$.paging.next",
+      "status": "disabled",
+      "preservedConcurrentEdit": "订单响应样例（已更新）",
+      "declaredDebugFieldsOnly": true,
+      "fixtureCalls": 9,
+      "preservedResponseNotes": true
+    },
+    "11": {
+      "putStatus": 200,
+      "reopenedOrder": ["id", "mode"],
+      "notes": {
+        "id": "外部订单的唯一编号",
+        "mode": "回显使用的调试模式"
+      }
+    },
+    "12": {
+      "objectAdded": ["items", "outer"],
+      "arrayAdded": ["first", "flag"],
+      "preservedExistingNotes": true,
+      "screenshots": ["12-extract-object.png", "12-extract-array.png"]
+    },
+    "13": {
+      "overCount": {
+        "fields": 101,
+        "http": 400,
+        "displayed": "响应说明最多 100 项，第 101 项超出限制"
+      },
+      "overLength": {
+        "characters": 301,
+        "http": 400,
+        "displayed": "响应说明的第 1 项说明不能超过 300 字符"
+      }
+    }
+  },
+  "cleanup": {
+    "endpointDelete": 204,
+    "integrationDelete": 204,
+    "visibleIntegrations": 0
+  },
+  "browserErrors": []
+}

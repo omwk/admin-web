@@ -72,6 +72,15 @@ export const getIntegrationEndpointsApi = (integrationId: number) =>
     read,
   );
 
+export const getIntegrationEndpointApi = (
+  integrationId: number,
+  endpointId: number,
+) =>
+  requestClient.get<IntegrationEndpoint>(
+    `/admin/integrations/${integrationId}/endpoints/${endpointId}`,
+    read,
+  );
+
 export const createIntegrationEndpointApi = (
   integrationId: number,
   input: IntegrationEndpointInput,

@@ -4,6 +4,7 @@ import {
   createIntegrationApi,
   debugIntegrationEndpointApi,
   getIntegrationCallsApi,
+  getIntegrationEndpointApi,
   getIntegrationEndpointsApi,
   getIntegrationsApi,
   revealIntegrationCredentialsApi,
@@ -22,12 +23,17 @@ describe('integration requests', () => {
     const params = { page: 2, page_size: 10 };
     await getIntegrationsApi(params);
     await getIntegrationEndpointsApi(41);
+    await getIntegrationEndpointApi(41, 77);
     expect(get).toHaveBeenCalledWith('/admin/integrations', {
       params,
       preserveBusinessMessage: true,
       silent: true,
     });
     expect(get).toHaveBeenCalledWith('/admin/integrations/41/endpoints', {
+      preserveBusinessMessage: true,
+      silent: true,
+    });
+    expect(get).toHaveBeenCalledWith('/admin/integrations/41/endpoints/77', {
       preserveBusinessMessage: true,
       silent: true,
     });
