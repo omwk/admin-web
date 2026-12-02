@@ -1,0 +1,106 @@
+{
+  "1": {
+    "examples": ["json", "https://v.douyin.com/n4lnSBG9ylw/"],
+    "method": "GET",
+    "names": ["type", "msg"],
+    "path": "/api/jiexi.php"
+  },
+  "2": "https://v.douyin.com/n4lnSBG9ylw/",
+  "3": {
+    "body": "{\"a\":1}",
+    "method": "POST"
+  },
+  "4": {
+    "bodyUnchangedAfterApply": [
+      {
+        "body": "{\"keep\":true}",
+        "data": "-d 'a=1&b=2'"
+      },
+      {
+        "body": "{\"keep\":true}",
+        "data": "--data-urlencode 'a=hello world'"
+      }
+    ],
+    "preview": "请求体为表单编码，系统仅支持 JSON 模板，已跳过请求体导入"
+  },
+  "5": {
+    "continuation": "CRLF",
+    "path": "/echo"
+  },
+  "6": {
+    "imported": {
+      "Accept": "application/json"
+    },
+    "skipped": ["Authorization"],
+    "warning": "跳过保留请求头 Authorization，认证信息请使用接入的认证配置"
+  },
+  "7": {
+    "checked": false,
+    "curlOrigin": "https://api.yujn.cn",
+    "existingBaseUrl": "http://127.0.0.1:12403",
+    "path": "/api/jiexi.php",
+    "checkedSave": {
+      "baseUrl": "http://127.0.0.1:18085",
+      "status": 200
+    }
+  },
+  "8": {
+    "body": {
+      "keep": true
+    },
+    "parameters": [
+      {
+        "name": "quantity",
+        "in": "query",
+        "required": false,
+        "type": "number",
+        "example": "007",
+        "description": "验收用数量"
+      }
+    ],
+    "status": 201
+  },
+  "9": ["请粘贴 curl 命令", "curl 中没有有效 URL", "请输入以 curl 开头的命令"],
+  "10": {
+    "header": "; && $(demo)",
+    "networkRequests": 0,
+    "query": ";&&$(demo)"
+  },
+  "11": {
+    "headers": {
+      "Accept": "application/text",
+      "X-Api-Version": "2"
+    },
+    "reopened": true,
+    "status": 201
+  },
+  "12": {
+    "automatic": "Content-Type",
+    "echo": {
+      "accept": "application/json",
+      "contentType": "application/json"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      "X-Api-Version": "2"
+    }
+  },
+  "13": {
+    "message": "请求头 aCcEpT 名称重复（忽略大小写）",
+    "networkRequests": 0
+  },
+  "14": {
+    "message": "请求头 Authorization 不允许自定义",
+    "status": 400
+  },
+  "4.1": {
+    "body": "{\"a\":1}",
+    "method": "POST"
+  },
+  "cleanup": {
+    "definitions": 1,
+    "endpoints": 1,
+    "recordVisibleAfterDelete": false
+  }
+}

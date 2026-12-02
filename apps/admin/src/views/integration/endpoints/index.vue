@@ -38,6 +38,9 @@ const canManage = computed(() => hasPermission('integration:manage'));
 const canDebug = computed(() => hasPermission('integration:debug'));
 const integrations = ref<Integration[]>([]);
 const selectedId = ref<number>();
+const selectedIntegration = computed(() =>
+  integrations.value.find(({ id }) => id === selectedId.value),
+);
 const rows = ref<IntegrationEndpoint[]>([]);
 const loading = ref(false);
 const error = ref('');
@@ -115,6 +118,12 @@ function openEdit(endpoint?: IntegrationEndpoint) {
 function closeEdit() {
   editOpen.value = false;
   editing.value = undefined;
+}
+
+function replaceIntegration(updated: Integration) {
+  integrations.value = integrations.value.map((row) =>
+    row.id === updated.id ? updated : row,
+  );
 }
 
 function openDebug(endpoint: IntegrationEndpoint) {
@@ -256,14 +265,16 @@ onMounted(async () => {
     <EndpointFormDrawer
       :open="editOpen"
       :endpoint="editing"
-      :integration-id="selectedId"
+      :integration="selectedIntegration"
       @close="closeEdit"
+      @integration-updated="replaceIntegration"
       @saved="refresh"
     />
     <DebugDrawer
       :open="debugOpen"
       :endpoint="debugging"
       :integration-id="selectedId"
+      :integration-headers="selectedIntegration?.headers"
       @close="closeDebug"
     />
   </Page>

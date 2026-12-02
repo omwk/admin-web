@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { HeaderRow } from '../shared/headers';
+
 import type {
   Integration,
   IntegrationAuthType,
@@ -24,6 +26,8 @@ import {
 } from '#/api/core/integration';
 
 import { integrationErrorMessage } from '../shared/error';
+import { collectHeaders, headerRows } from '../shared/headers';
+import HeadersEditor from '../shared/headers-editor.vue';
 import {
   authOptions,
   emptyCredentials,
@@ -36,6 +40,7 @@ const draft = reactive({
   auth_type: 'none' as IntegrationAuthType,
   base_url: '',
   credentials: emptyCredentials('none'),
+  headers: [] as HeaderRow[],
   name: '',
   qps_limit: 0,
   retry_max: 0,
@@ -50,12 +55,14 @@ watch(
   ([open]) => {
     if (!open) {
       draft.credentials = {};
+      draft.headers = [];
       return;
     }
     const integration = props.integration;
     draft.auth_type = integration?.auth_type ?? 'none';
     draft.base_url = integration?.base_url ?? '';
     draft.credentials = emptyCredentials(draft.auth_type);
+    draft.headers = headerRows(integration?.headers);
     draft.name = integration?.name ?? '';
     draft.qps_limit = integration?.qps_limit ?? 0;
     draft.retry_max = integration?.retry_max ?? 0;
@@ -78,6 +85,7 @@ function close() {
 }
 
 async function save() {
+  if (busy.value) return;
   error.value = '';
   if (!draft.name.trim() || !draft.base_url.trim()) {
     error.value = '请填写名称和基础地址';
@@ -92,10 +100,16 @@ async function save() {
     error.value = credentialError;
     return;
   }
+  const { headers, error: headersError } = collectHeaders(draft.headers);
+  if (headersError) {
+    error.value = headersError;
+    return;
+  }
   busy.value = true;
   try {
     const common = {
       base_url: draft.base_url.trim(),
+      headers,
       name: draft.name.trim(),
       qps_limit: draft.qps_limit,
       retry_max: draft.retry_max,
@@ -155,15 +169,19 @@ async function save() {
       <Form.Item label="基础地址" required>
         <Input v-model:value="draft.base_url" aria-label="基础地址" />
       </Form.Item>
+      <Form.Item label="认证方式" required>
+        <Select
+          :value="draft.auth_type"
+          aria-label="认证方式"
+          :options="authOptions"
+          @change="changeAuthType"
+        />
+      </Form.Item>
+      <HeadersEditor
+        v-model="draft.headers"
+        title="请求头（可选，所有端点通用）"
+      />
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Form.Item label="认证方式" required>
-          <Select
-            :value="draft.auth_type"
-            aria-label="认证方式"
-            :options="authOptions"
-            @change="changeAuthType"
-          />
-        </Form.Item>
         <Form.Item label="状态" required>
           <Select
             v-model:value="draft.status"

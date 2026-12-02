@@ -2,6 +2,7 @@
 import type {
   IntegrationDebugResult,
   IntegrationEndpoint,
+  IntegrationHeaders,
   IntegrationParameter,
 } from '#/api/model/integration';
 
@@ -25,6 +26,7 @@ import { endpointDebugValues } from '../shared/options';
 
 const props = defineProps<{
   endpoint?: IntegrationEndpoint;
+  integrationHeaders?: IntegrationHeaders;
   integrationId?: number;
   open: boolean;
 }>();
@@ -35,6 +37,21 @@ const values = reactive<Record<string, boolean | number | string | undefined>>(
 const busy = ref(false);
 const error = ref('');
 const result = ref<IntegrationDebugResult>();
+const requestHeaders = computed(() => {
+  const configured = new Set(
+    [
+      ...Object.keys(props.integrationHeaders ?? {}),
+      ...Object.keys(props.endpoint?.headers ?? {}),
+    ].map((name) => name.toLowerCase()),
+  );
+  return Object.entries(result.value?.request.headers ?? {}).map(
+    ([name, value]) => ({
+      automatic: !configured.has(name.toLowerCase()),
+      name,
+      value,
+    }),
+  );
+});
 const responseText = computed(() => {
   if (result.value?.response_text !== undefined)
     return result.value.response_text;
@@ -179,6 +196,21 @@ function close() {
         <span>{{ result.latency_ms }} ms</span>
         <code>{{ result.request.method }} {{ result.request.path }}</code>
       </div>
+      <section v-if="requestHeaders.length" class="mb-4" aria-label="请求头">
+        <h3 class="mb-1 text-sm font-medium">请求头</h3>
+        <ul class="space-y-1">
+          <li
+            v-for="{ automatic, name, value } in requestHeaders"
+            :key="name"
+            class="break-all"
+          >
+            <code>{{ name }}: {{ value }}</code>
+            <span v-if="automatic">
+              <span class="ml-2 text-xs text-gray-500">自动</span>
+            </span>
+          </li>
+        </ul>
+      </section>
       <Alert
         v-if="result.truncated"
         message="响应已截断"

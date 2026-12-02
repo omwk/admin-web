@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import type { HeaderRow } from '../shared/headers';
+import type { CurlImport } from './curl-import';
+
 import type {
+  Integration,
   IntegrationEndpoint,
   IntegrationEndpointInput,
   IntegrationMethod,
@@ -21,25 +25,36 @@ import {
 
 import {
   createIntegrationEndpointApi,
+  getIntegrationApi,
+  updateIntegrationApi,
   updateIntegrationEndpointApi,
 } from '#/api/core/integration';
 
 import { integrationErrorMessage } from '../shared/error';
+import { collectHeaders, headerRows } from '../shared/headers';
+import HeadersEditor from '../shared/headers-editor.vue';
 import {
   parseJsonTemplate,
   validateEndpointParameters,
 } from '../shared/options';
+import { bodyMethods, endpointMethods } from './curl-import';
+import CurlImportModal from './curl-import-modal.vue';
 
 const props = defineProps<{
   endpoint?: IntegrationEndpoint;
-  integrationId?: number;
+  integration?: Integration;
   open: boolean;
 }>();
-const emit = defineEmits<{ close: []; saved: [] }>();
+const emit = defineEmits<{
+  close: [];
+  integrationUpdated: [integration: Integration];
+  saved: [];
+}>();
 const draft = reactive({
   body_template: '',
   code: '',
   cursor_path: '',
+  headers: [] as HeaderRow[],
   method: 'GET' as IntegrationMethod,
   name: '',
   offset_param: '',
@@ -51,27 +66,43 @@ const draft = reactive({
 });
 const busy = ref(false);
 const error = ref('');
+const importOpen = ref(false);
+const baseUrlUpdate = ref('');
+const endpointSaved = ref(false);
 
 watch(
-  () => [props.open, props.endpoint?.id] as const,
+  [() => props.open, () => props.integration?.id, () => props.endpoint?.id],
   ([open]) => {
+    importOpen.value = false;
+    baseUrlUpdate.value = '';
+    endpointSaved.value = false;
+    draft.headers = headerRows(open ? props.endpoint?.headers : undefined);
     if (!open) return;
     Object.assign(
       draft,
       props.endpoint
         ? {
-            ...props.endpoint,
-            body_template: props.endpoint.body_template ?? '',
+            body_template:
+              props.endpoint.body_template === undefined ||
+              props.endpoint.body_template === null
+                ? ''
+                : JSON.stringify(props.endpoint.body_template, null, 2),
+            code: props.endpoint.code,
             cursor_path: props.endpoint.cursor_path ?? '',
+            method: props.endpoint.method,
+            name: props.endpoint.name,
             offset_param: props.endpoint.offset_param ?? '',
+            pagination_mode: props.endpoint.pagination_mode,
             parameters: props.endpoint.parameters.map((parameter) => ({
               ...parameter,
             })),
+            path: props.endpoint.path,
             response_sample:
               props.endpoint.response_sample === undefined ||
               props.endpoint.response_sample === null
                 ? ''
                 : JSON.stringify(props.endpoint.response_sample, null, 2),
+            status: props.endpoint.status,
           }
         : {
             body_template: '',
@@ -105,14 +136,80 @@ function removeParameter(index: number) {
   draft.parameters.splice(index, 1);
 }
 
+function applyImport(preview: CurlImport, updateBaseUrl: boolean) {
+  const previous = draft.parameters;
+  const importedNames = new Set(preview.parameters.map(({ name }) => name));
+  draft.parameters = [
+    ...previous.filter(
+      ({ in: location, name }) =>
+        !importedNames.has(name) &&
+        ((location === 'path' && draft.path === preview.path) ||
+          (location === 'body' && preview.bodyTemplate === undefined)),
+    ),
+    ...preview.parameters.map((parameter) => ({
+      ...parameter,
+      description: previous.find(
+        ({ in: location, name }) =>
+          location === 'query' && name === parameter.name,
+      )?.description,
+    })),
+  ];
+  draft.method = preview.method;
+  draft.path = preview.path;
+  if (preview.bodyTemplate !== undefined)
+    draft.body_template = preview.bodyTemplate;
+  if (preview.headers.length > 0) draft.headers = preview.headers;
+  baseUrlUpdate.value = updateBaseUrl ? preview.origin : '';
+  error.value = '';
+  importOpen.value = false;
+}
+
+function close() {
+  if (endpointSaved.value) emit('saved');
+  emit('close');
+}
+
+async function saveBaseUrl(integrationId: number) {
+  const latest = await getIntegrationApi(integrationId);
+  const { headers, name, qps_limit, retry_max, status, timeout_ms } = latest;
+  const updated = await updateIntegrationApi(integrationId, {
+    base_url: baseUrlUpdate.value,
+    headers,
+    name,
+    qps_limit,
+    retry_max,
+    status,
+    timeout_ms,
+  });
+  emit('integrationUpdated', updated);
+}
+
 async function save() {
-  if (!props.integrationId || busy.value) return;
+  const integrationId = props.integration?.id;
+  if (!integrationId || busy.value) return;
+  if (endpointSaved.value) {
+    busy.value = true;
+    try {
+      await saveBaseUrl(integrationId);
+      close();
+    } catch (error_) {
+      error.value = `端点已保存，基础地址更新失败：${integrationErrorMessage(error_)}`;
+    } finally {
+      busy.value = false;
+    }
+    return;
+  }
   if (!draft.name.trim() || !draft.code.trim() || !draft.path.trim()) {
-    error.value = '請填写 code、名称和路径';
+    error.value = '请填写 code、名称和路径';
     return;
   }
   error.value = validateEndpointParameters(draft.parameters);
   if (error.value) return;
+  const { headers, error: headersError } = collectHeaders(draft.headers);
+  if (headersError) {
+    error.value = headersError;
+    return;
+  }
   if (
     (draft.pagination_mode === 'cursor' && !draft.cursor_path.trim()) ||
     (draft.pagination_mode === 'offset' && !draft.offset_param.trim())
@@ -121,7 +218,7 @@ async function save() {
     return;
   }
   let body_template: unknown = null;
-  if (['PATCH', 'POST', 'PUT'].includes(draft.method)) {
+  if (bodyMethods.includes(draft.method)) {
     try {
       const bodyText = parseJsonTemplate(draft.body_template);
       body_template = bodyText ? JSON.parse(bodyText) : null;
@@ -137,6 +234,7 @@ async function save() {
       code: draft.code.trim(),
       cursor_path:
         draft.pagination_mode === 'cursor' ? draft.cursor_path.trim() : null,
+      headers,
       method: draft.method,
       name: draft.name.trim(),
       offset_param:
@@ -157,17 +255,17 @@ async function save() {
       status: draft.status,
     };
     const saveRequest = props.endpoint
-      ? updateIntegrationEndpointApi(
-          props.integrationId,
-          props.endpoint.id,
-          input,
-        )
-      : createIntegrationEndpointApi(props.integrationId, input);
+      ? updateIntegrationEndpointApi(integrationId, props.endpoint.id, input)
+      : createIntegrationEndpointApi(integrationId, input);
     await saveRequest;
-    emit('saved');
-    emit('close');
+    endpointSaved.value = true;
+    if (baseUrlUpdate.value) await saveBaseUrl(integrationId);
+    close();
   } catch (error_) {
-    error.value = integrationErrorMessage(error_);
+    const message = integrationErrorMessage(error_);
+    error.value = endpointSaved.value
+      ? `端点已保存，基础地址更新失败：${message}`
+      : message;
   } finally {
     busy.value = false;
   }
@@ -181,10 +279,29 @@ async function save() {
     :width="760"
     :closable="!busy"
     :mask-closable="false"
-    @close="emit('close')"
+    @close="close"
   >
+    <template #extra>
+      <Button
+        :disabled="busy || endpointSaved || !integration"
+        @click="importOpen = true"
+      >
+        从 curl 导入
+      </Button>
+    </template>
     <Alert v-if="error" :message="error" type="error" show-icon class="mb-4" />
-    <Form layout="vertical" :disabled="busy" autocomplete="off">
+    <Alert
+      v-if="baseUrlUpdate"
+      type="warning"
+      :message="`保存端点时将更新接入基础地址为 ${baseUrlUpdate}`"
+      show-icon
+      class="mb-4"
+    />
+    <Form
+      layout="vertical"
+      :disabled="busy || endpointSaved"
+      autocomplete="off"
+    >
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Form.Item label="Code" required>
           <Input
@@ -201,7 +318,7 @@ async function save() {
             v-model:value="draft.method"
             aria-label="HTTP 方法"
             :options="
-              ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((value) => ({
+              endpointMethods.map((value) => ({
                 label: value,
                 value,
               }))
@@ -222,6 +339,13 @@ async function save() {
           />
         </Form.Item>
       </div>
+      <HeadersEditor v-model="draft.headers" title="请求头（覆盖接入定义）">
+        <p class="mt-2 break-all text-xs text-gray-500">
+          接入已配置的头名：{{
+            Object.keys(integration?.headers ?? {}).join('、') || '无'
+          }}
+        </p>
+      </HeadersEditor>
       <div class="mb-2 flex items-center justify-between">
         <strong>参数</strong>
         <Button size="small" @click="addParameter">添加参数</Button>
@@ -229,7 +353,7 @@ async function save() {
       <div
         v-for="(parameter, index) in draft.parameters"
         :key="index"
-        class="mb-3 grid grid-cols-1 items-center gap-2 rounded border p-3 sm:grid-cols-6"
+        class="mb-3 grid grid-cols-1 items-center gap-2 rounded border p-3 sm:grid-cols-7"
       >
         <Input
           v-model:value="parameter.name"
@@ -258,6 +382,12 @@ async function save() {
           v-model:value="parameter.example"
           aria-label="参数示例"
           placeholder="示例"
+        />
+        <Input
+          v-model:value="parameter.description"
+          aria-label="参数说明"
+          placeholder="说明"
+          :maxlength="200"
         />
         <Checkbox v-model:checked="parameter.required">必填</Checkbox>
         <Button danger size="small" @click="removeParameter(index)">
@@ -292,7 +422,7 @@ async function save() {
         </Form.Item>
       </div>
       <Form.Item
-        v-if="['POST', 'PUT', 'PATCH'].includes(draft.method)"
+        v-if="bodyMethods.includes(draft.method)"
         label="Body 模板（JSON）"
       >
         <Input.TextArea
@@ -311,9 +441,19 @@ async function save() {
     </Form>
     <template #footer>
       <div class="flex justify-end gap-2">
-        <Button :disabled="busy" @click="emit('close')">取消</Button>
-        <Button type="primary" :loading="busy" @click="save">保存</Button>
+        <Button :disabled="busy" @click="close">
+          {{ endpointSaved ? '关闭' : '取消' }}
+        </Button>
+        <Button type="primary" :loading="busy" @click="save">
+          {{ endpointSaved ? '重试更新基础地址' : '保存' }}
+        </Button>
       </div>
     </template>
   </Drawer>
+  <CurlImportModal
+    :open="importOpen"
+    :base-url="integration?.base_url || ''"
+    @apply="applyImport"
+    @close="importOpen = false"
+  />
 </template>
