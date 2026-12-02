@@ -265,7 +265,7 @@ onMounted(async () => {
             class="flex flex-wrap gap-1"
           >
             <Button
-              v-if="canManage"
+              v-if="canManage || canDebug"
               size="small"
               :loading="loadingEditId === record.id"
               @click="openEdit(record as IntegrationEndpoint)"
@@ -293,6 +293,8 @@ onMounted(async () => {
     </Card>
     <EndpointFormDrawer
       :open="editOpen"
+      :can-debug="canDebug"
+      :can-manage="canManage"
       :endpoint="editing"
       :integration="selectedIntegration"
       @close="closeEdit"
@@ -303,7 +305,6 @@ onMounted(async () => {
       :open="debugOpen"
       :can-manage="canManage"
       :endpoint="debugging"
-      :integration-id="selectedId"
       :integration-headers="selectedIntegration?.headers"
       @close="closeDebug"
       @sample-saved="refresh"

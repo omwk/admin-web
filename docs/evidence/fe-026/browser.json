@@ -1,0 +1,161 @@
+{
+  "backend": "226beda",
+  "checks": {
+    "1": {
+      "writes": [
+        ["POST", "/admin/integrations/4/endpoints", 201],
+        ["POST", "/admin/integrations/4/endpoints/4/debug", 200]
+      ],
+      "code": "fe026_inline_order",
+      "response": {
+        "fixture": "fe026-inline",
+        "path": "/orders/order-42"
+      },
+      "screenshot": "01-new-inline-debug.png"
+    },
+    "2": {
+      "originalDrawerElement": true,
+      "drawerCloseCount": 0,
+      "openDrawers": 1,
+      "standaloneDebugDrawers": 0,
+      "route": "/integration/endpoints"
+    },
+    "3": {
+      "writes": [
+        ["PUT", "/admin/integrations/4/endpoints/4", 200],
+        ["POST", "/admin/integrations/4/endpoints/4/debug", 200]
+      ],
+      "savedPath": "/large/{sku}",
+      "parameter": "sku",
+      "realRequest": {
+        "method": "GET",
+        "path": "/large/sku-77"
+      }
+    },
+    "4": {
+      "writes": [["POST", "/admin/integrations/4/endpoints", 400]],
+      "backendMessage": "路径必须以 / 开头且不能包含 ? # \\",
+      "debugPosts": 0,
+      "editorVisible": true,
+      "screenshot": "04-auto-save-failure.png"
+    },
+    "5": {
+      "parallelClicksCreateCount": 1,
+      "sequentialRepeatWrites": [
+        ["POST", "/admin/integrations/4/endpoints/4/debug", 200]
+      ],
+      "persistedEndpoints": 1
+    },
+    "6": {
+      "requests": [
+        ["GET", "/admin/integrations/4/endpoints/4"],
+        ["PUT", "/admin/integrations/4/endpoints/4"]
+      ],
+      "originalBytes": 51053,
+      "sampleBytes": 29784,
+      "savedItems": 7,
+      "responseNotes": {
+        "items[].text": "保留的字段说明"
+      },
+      "draftKept": true,
+      "screenshot": "06-response-sample.png"
+    },
+    "7": {
+      "manageOnlyPanelCount": 0,
+      "debugOnlyPanelVisible": true,
+      "debugOnlyCleanStatus": 200,
+      "debugOnlyDirtyWrites": [
+        ["PUT", "/admin/integrations/4/endpoints/4", 403]
+      ],
+      "backendMessage": "无权限"
+    },
+    "8": {
+      "message": "请填写必填参数：id",
+      "integrationRequests": 0,
+      "clearedExample": "order-42"
+    },
+    "9": {
+      "closeWithUnsavedChangesPrompt": true,
+      "closedDrawer": true,
+      "persistedRow": "fe026_inline_order",
+      "persistedPath": "/large/{sku}"
+    },
+    "8.1": {
+      "reopenedSavedInput": "sku-77",
+      "standaloneInput": "sku-77",
+      "number": 10,
+      "boolean": {
+        "include": true,
+        "exclude": false,
+        "unsetFlag": null
+      },
+      "missingText": "",
+      "missingNumber": ""
+    },
+    "8.2": {
+      "restoredCurrentExample": "latest-sku",
+      "restoredNumber": 10,
+      "restoredBooleans": [true, false, null],
+      "clearedMissingExamples": true,
+      "integrationRequests": 0
+    },
+    "8.3": {
+      "getConfirmationCount": 0,
+      "postCancelledRequests": 0,
+      "draftPath": "/write/{sku}",
+      "confirmed": [
+        {
+          "method": "POST",
+          "writes": [
+            ["PUT", "/admin/integrations/4/endpoints/4", 200],
+            ["POST", "/admin/integrations/4/endpoints/4/debug", 200]
+          ],
+          "upstreamPath": "/write/typed"
+        },
+        {
+          "method": "PUT",
+          "writes": [
+            ["PUT", "/admin/integrations/4/endpoints/4", 200],
+            ["POST", "/admin/integrations/4/endpoints/4/debug", 200]
+          ],
+          "upstreamPath": "/write/typed"
+        },
+        {
+          "method": "PATCH",
+          "writes": [
+            ["PUT", "/admin/integrations/4/endpoints/4", 200],
+            ["POST", "/admin/integrations/4/endpoints/4/debug", 200]
+          ],
+          "upstreamPath": "/write/typed"
+        },
+        {
+          "method": "DELETE",
+          "writes": [
+            ["PUT", "/admin/integrations/4/endpoints/4", 200],
+            ["POST", "/admin/integrations/4/endpoints/4/debug", 200]
+          ],
+          "upstreamPath": "/write/typed"
+        }
+      ],
+      "screenshot": "08-3-write-confirmation.png"
+    }
+  },
+  "cleanup": {
+    "endpointDeletes": [204],
+    "integrationDelete": 204,
+    "integrationCount": 0,
+    "userDeletes": [204, 204],
+    "roleDeletes": [204, 204]
+  },
+  "regression": {
+    "upstreamFailuresShown": [422, 503],
+    "networkFailureShown": true,
+    "rowDebugStatus": 200,
+    "typedInputs": {
+      "limit": 7.5,
+      "include": true
+    },
+    "manualSaveWrites": [["PUT", "/admin/integrations/4/endpoints/4", 200]],
+    "pageErrors": []
+  }
+}
