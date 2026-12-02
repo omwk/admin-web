@@ -13,6 +13,7 @@ export type IntegrationParameterType = 'boolean' | 'number' | 'string';
 export type IntegrationPaginationMode = 'cursor' | 'none' | 'offset';
 
 export type IntegrationCredentials = Record<string, string>;
+export type IntegrationHeaders = Record<string, string>;
 
 export interface IntegrationCredentialsHint {
   configured: boolean;
@@ -25,6 +26,7 @@ export interface Integration {
   base_url: string;
   created_at: string;
   credentials?: IntegrationCredentialsHint;
+  headers?: IntegrationHeaders;
   id: number;
   name: string;
   qps_limit: number;
@@ -38,6 +40,7 @@ export interface IntegrationInput {
   auth_type: IntegrationAuthType;
   base_url: string;
   credentials?: IntegrationCredentials;
+  headers?: IntegrationHeaders;
   name: string;
   qps_limit: number;
   retry_max: number;
@@ -57,6 +60,7 @@ export interface IntegrationTestResult {
 }
 
 export interface IntegrationParameter {
+  description?: string;
   example?: string;
   in: IntegrationParameterLocation;
   name: string;
@@ -68,6 +72,7 @@ export interface IntegrationEndpoint {
   body_template?: unknown;
   code: string;
   cursor_path?: null | string;
+  headers?: IntegrationHeaders;
   id: number;
   integration_id: number;
   method: IntegrationMethod;
@@ -84,6 +89,7 @@ export interface IntegrationEndpointInput {
   body_template?: unknown;
   code: string;
   cursor_path?: null | string;
+  headers?: IntegrationHeaders;
   method: IntegrationMethod;
   name: string;
   offset_param?: null | string;
@@ -96,7 +102,11 @@ export interface IntegrationEndpointInput {
 
 export interface IntegrationDebugResult {
   latency_ms: number;
-  request: { method: IntegrationMethod; path: string };
+  request: {
+    headers?: IntegrationHeaders;
+    method: IntegrationMethod;
+    path: string;
+  };
   response?: unknown;
   response_text?: string;
   status_code: number;
