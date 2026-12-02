@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { HeaderRow } from '../shared/headers';
 import type { CurlImport } from './curl-import';
+import type { ResponseNoteRow } from './response-notes';
 
 import type {
   Integration,
@@ -20,6 +21,7 @@ import {
   Drawer,
   Form,
   Input,
+  message,
   Select,
 } from 'ant-design-vue';
 
@@ -39,6 +41,9 @@ import {
 } from '../shared/options';
 import { bodyMethods, endpointMethods } from './curl-import';
 import CurlImportModal from './curl-import-modal.vue';
+import { derivePathParameters } from './path-parameters';
+import { responseNoteRows } from './response-notes';
+import ResponseNotesEditor from './response-notes-editor.vue';
 
 const props = defineProps<{
   endpoint?: IntegrationEndpoint;
@@ -61,6 +66,7 @@ const draft = reactive({
   pagination_mode: 'none' as IntegrationEndpoint['pagination_mode'],
   parameters: [] as IntegrationParameter[],
   path: '',
+  response_notes: [] as ResponseNoteRow[],
   response_sample: '',
   status: 'active' as IntegrationStatus,
 });
@@ -97,9 +103,9 @@ watch(
               ...parameter,
             })),
             path: props.endpoint.path,
+            response_notes: responseNoteRows(props.endpoint.response_notes),
             response_sample:
-              props.endpoint.response_sample === undefined ||
-              props.endpoint.response_sample === null
+              props.endpoint.response_sample === undefined
                 ? ''
                 : JSON.stringify(props.endpoint.response_sample, null, 2),
             status: props.endpoint.status,
@@ -114,14 +120,33 @@ watch(
             pagination_mode: 'none',
             parameters: [],
             path: '',
+            response_notes: [],
             response_sample: '',
             status: 'active',
           },
     );
+    syncPathParameters();
     error.value = '';
   },
   { immediate: true },
 );
+
+watch([() => props.open, () => draft.path], ([open], _, onCleanup) => {
+  if (!open) return;
+  const timer = setTimeout(syncPathParameters, 300);
+  onCleanup(() => clearTimeout(timer));
+});
+
+function syncPathParameters() {
+  const { converted, rows } = derivePathParameters(
+    draft.path,
+    draft.parameters,
+  );
+  draft.parameters = rows;
+  if (converted.length > 0) {
+    message.info(`参数 ${converted.join('、')} 已转为路径参数`);
+  }
+}
 
 function addParameter() {
   draft.parameters.push({
@@ -143,19 +168,18 @@ function applyImport(preview: CurlImport, updateBaseUrl: boolean) {
     ...previous.filter(
       ({ in: location, name }) =>
         !importedNames.has(name) &&
-        ((location === 'path' && draft.path === preview.path) ||
+        (location === 'path' ||
           (location === 'body' && preview.bodyTemplate === undefined)),
     ),
     ...preview.parameters.map((parameter) => ({
       ...parameter,
-      description: previous.find(
-        ({ in: location, name }) =>
-          location === 'query' && name === parameter.name,
-      )?.description,
+      description: previous.find(({ name }) => name === parameter.name)
+        ?.description,
     })),
   ];
   draft.method = preview.method;
   draft.path = preview.path;
+  syncPathParameters();
   if (preview.bodyTemplate !== undefined)
     draft.body_template = preview.bodyTemplate;
   if (preview.headers.length > 0) draft.headers = preview.headers;
@@ -203,6 +227,7 @@ async function save() {
     error.value = '请填写 code、名称和路径';
     return;
   }
+  syncPathParameters();
   error.value = validateEndpointParameters(draft.parameters);
   if (error.value) return;
   const { headers, error: headersError } = collectHeaders(draft.headers);
@@ -215,6 +240,13 @@ async function save() {
     (draft.pagination_mode === 'offset' && !draft.offset_param.trim())
   ) {
     error.value = '请填写当前分页方式的必填字段';
+    return;
+  }
+  const response_notes = Object.fromEntries(
+    draft.response_notes.map(({ description, path }) => [path, description]),
+  );
+  if (Object.keys(response_notes).length !== draft.response_notes.length) {
+    error.value = '响应字段路径不能重复';
     return;
   }
   let body_template: unknown = null;
@@ -234,7 +266,9 @@ async function save() {
       code: draft.code.trim(),
       cursor_path:
         draft.pagination_mode === 'cursor' ? draft.cursor_path.trim() : null,
+      external_id_path: props.endpoint?.external_id_path,
       headers,
+      items_path: props.endpoint?.items_path,
       method: draft.method,
       name: draft.name.trim(),
       offset_param:
@@ -242,9 +276,11 @@ async function save() {
       pagination_mode: draft.pagination_mode,
       parameters: draft.parameters.map((parameter) => ({
         ...parameter,
-        name: parameter.name.trim(),
+        name: parameter.in === 'path' ? parameter.name : parameter.name.trim(),
       })),
       path: draft.path.trim(),
+      resource: props.endpoint?.resource,
+      response_notes,
       ...(draft.response_sample.trim()
         ? {
             response_sample: JSON.parse(
@@ -276,7 +312,7 @@ async function save() {
   <Drawer
     :open="open"
     :title="endpoint ? '编辑端点' : '新建端点'"
-    :width="760"
+    width="min(1000px, 100vw)"
     :closable="!busy"
     :mask-closable="false"
     @close="close"
@@ -350,49 +386,103 @@ async function save() {
         <strong>参数</strong>
         <Button size="small" @click="addParameter">添加参数</Button>
       </div>
-      <div
-        v-for="(parameter, index) in draft.parameters"
-        :key="index"
-        class="mb-3 grid grid-cols-1 items-center gap-2 rounded border p-3 sm:grid-cols-7"
-      >
-        <Input
-          v-model:value="parameter.name"
-          aria-label="参数名称"
-          placeholder="名称"
-        />
-        <Select
-          v-model:value="parameter.in"
-          aria-label="参数位置"
-          :options="[
-            { label: 'Path', value: 'path' },
-            { label: 'Query', value: 'query' },
-            { label: 'Body', value: 'body' },
-          ]"
-        />
-        <Select
-          v-model:value="parameter.type"
-          aria-label="参数类型"
-          :options="[
-            { label: 'string', value: 'string' },
-            { label: 'number', value: 'number' },
-            { label: 'boolean', value: 'boolean' },
-          ]"
-        />
-        <Input
-          v-model:value="parameter.example"
-          aria-label="参数示例"
-          placeholder="示例"
-        />
-        <Input
-          v-model:value="parameter.description"
-          aria-label="参数说明"
-          placeholder="说明"
-          :maxlength="200"
-        />
-        <Checkbox v-model:checked="parameter.required">必填</Checkbox>
-        <Button danger size="small" @click="removeParameter(index)">
-          删除
-        </Button>
+      <div class="mb-4 overflow-x-auto">
+        <table
+          class="w-full min-w-[720px] table-fixed text-sm"
+          aria-label="参数"
+        >
+          <thead>
+            <tr class="border-b text-left">
+              <th scope="col" class="w-[16%] px-1 py-2">名称</th>
+              <th scope="col" class="w-[16%] px-1 py-2">位置</th>
+              <th scope="col" class="w-[13%] px-1 py-2">类型</th>
+              <th scope="col" class="w-12 px-1 py-2">必填</th>
+              <th scope="col" class="w-[15%] px-1 py-2">示例</th>
+              <th scope="col" class="px-1 py-2">说明</th>
+              <th scope="col" class="w-16 px-1 py-2">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="draft.parameters.length === 0">
+              <td colspan="7" class="px-1 py-3 text-center text-gray-500">
+                暂无参数
+              </td>
+            </tr>
+            <tr
+              v-for="(parameter, index) in draft.parameters"
+              :key="index"
+              class="border-b"
+            >
+              <td class="px-1 py-2">
+                <Input
+                  v-model:value="parameter.name"
+                  :readonly="parameter.in === 'path'"
+                  aria-label="参数名称"
+                  placeholder="名称"
+                />
+              </td>
+              <td class="px-1 py-2">
+                <span v-if="parameter.in === 'path'">Path（来自路径）</span>
+                <Select
+                  v-else
+                  v-model:value="parameter.in"
+                  aria-label="参数位置"
+                  class="w-full"
+                  :options="[
+                    { label: 'Query', value: 'query' },
+                    { label: 'Body', value: 'body' },
+                  ]"
+                />
+              </td>
+              <td class="px-1 py-2">
+                <Select
+                  v-model:value="parameter.type"
+                  aria-label="参数类型"
+                  class="w-full"
+                  :options="[
+                    { label: 'string', value: 'string' },
+                    { label: 'number', value: 'number' },
+                    { label: 'integer', value: 'integer' },
+                    { label: 'boolean', value: 'boolean' },
+                  ]"
+                />
+              </td>
+              <td class="px-1 py-2">
+                <Checkbox
+                  v-model:checked="parameter.required"
+                  :disabled="parameter.in === 'path'"
+                  aria-label="必填"
+                />
+              </td>
+              <td class="px-1 py-2">
+                <Input
+                  v-model:value="parameter.example"
+                  aria-label="参数示例"
+                  placeholder="示例"
+                  :maxlength="500"
+                />
+              </td>
+              <td class="px-1 py-2">
+                <Input
+                  v-model:value="parameter.description"
+                  aria-label="参数说明"
+                  placeholder="例如：要解析的分享链接"
+                  :maxlength="200"
+                />
+              </td>
+              <td class="px-1 py-2">
+                <Button
+                  v-if="parameter.in !== 'path'"
+                  danger
+                  size="small"
+                  @click="removeParameter(index)"
+                >
+                  删除
+                </Button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Form.Item label="分页方式" required>
@@ -431,13 +521,23 @@ async function save() {
           :rows="7"
         />
       </Form.Item>
-      <Form.Item label="响应样例（仅文档）">
+      <Form.Item
+        label="响应样例"
+        extra="样例只用于文档与占位提示，不参与同步。"
+      >
         <Input.TextArea
           v-model:value="draft.response_sample"
           aria-label="响应样例"
           :rows="4"
         />
       </Form.Item>
+      <ResponseNotesEditor
+        v-model="draft.response_notes"
+        :sample="draft.response_sample"
+      />
+      <p v-if="!endpoint" class="text-sm text-gray-500">
+        请先保存端点，再调试并保存响应样例。
+      </p>
     </Form>
     <template #footer>
       <div class="flex justify-end gap-2">

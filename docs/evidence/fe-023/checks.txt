@@ -1,0 +1,31 @@
+FE-023 verification, 2026-12-02 (Asia/Shanghai)
+
+$ pnpm lint
+exit: 0
+All matched files use the correct format.
+
+$ pnpm check:type
+exit: 0
+Tasks:    38 successful, 38 total
+
+$ pnpm test:unit
+exit: 0
+Test Files  181 passed (181)
+Tests  1299 passed (1299)
+
+$ pnpm -F @vben/web-antd test:unit
+exit: 0
+Test Files  86 passed (86)
+Tests  592 passed (592)
+
+$ pnpm -F @vben/web-antd test:unit src/views/integration src/api/__tests__/integration.test.ts
+exit: 0
+Test Files  7 passed (7)
+Tests  42 passed (42)
+
+$ pnpm build:antd
+exit: 0
+@vben-core/design:build: ✓ built in 3.91s
+@vben/web-antd:build: ✓ built in 6.40s
+Tasks:    11 successful, 11 total
+

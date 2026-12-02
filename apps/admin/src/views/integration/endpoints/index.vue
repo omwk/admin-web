@@ -20,6 +20,7 @@ import {
 
 import {
   deleteIntegrationEndpointApi,
+  getIntegrationEndpointApi,
   getIntegrationEndpointsApi,
   getIntegrationsApi,
 } from '#/api/core/integration';
@@ -46,6 +47,7 @@ const loading = ref(false);
 const error = ref('');
 const editOpen = ref(false);
 const editing = ref<IntegrationEndpoint>();
+const loadingEditId = ref<number>();
 const debugOpen = ref(false);
 const debugging = ref<IntegrationEndpoint>();
 const sequence = ref(0);
@@ -60,7 +62,7 @@ const columns = [
 ];
 
 function newEndpoint() {
-  if (selectedId.value !== undefined) openEdit();
+  if (selectedId.value !== undefined) void openEdit();
 }
 
 async function loadIntegrations() {
@@ -110,9 +112,29 @@ function selectIntegration(value: unknown) {
   void refresh();
 }
 
-function openEdit(endpoint?: IntegrationEndpoint) {
-  editing.value = endpoint;
-  editOpen.value = true;
+async function openEdit(endpoint?: IntegrationEndpoint) {
+  if (loadingEditId.value !== undefined) return;
+  if (!endpoint) {
+    editing.value = undefined;
+    editOpen.value = true;
+    return;
+  }
+
+  const { id, integration_id } = endpoint;
+  loadingEditId.value = id;
+  error.value = '';
+  try {
+    const detail = await getIntegrationEndpointApi(integration_id, id);
+    if (selectedId.value === integration_id) {
+      editing.value = detail;
+      editOpen.value = true;
+    }
+  } catch (error_) {
+    if (selectedId.value === integration_id)
+      error.value = integrationErrorMessage(error_);
+  } finally {
+    loadingEditId.value = undefined;
+  }
 }
 
 function closeEdit() {
@@ -182,7 +204,13 @@ onMounted(async () => {
         />
         <div class="flex gap-2">
           <template v-if="canManage && selectedId !== undefined">
-            <Button type="primary" @click="newEndpoint">新建端点</Button>
+            <Button
+              type="primary"
+              :disabled="loadingEditId !== undefined"
+              @click="newEndpoint"
+            >
+              新建端点
+            </Button>
           </template>
           <Button
             :disabled="loading || selectedId === undefined"
@@ -239,6 +267,7 @@ onMounted(async () => {
             <Button
               v-if="canManage"
               size="small"
+              :loading="loadingEditId === record.id"
               @click="openEdit(record as IntegrationEndpoint)"
             >
               编辑
@@ -272,10 +301,12 @@ onMounted(async () => {
     />
     <DebugDrawer
       :open="debugOpen"
+      :can-manage="canManage"
       :endpoint="debugging"
       :integration-id="selectedId"
       :integration-headers="selectedIntegration?.headers"
       @close="closeDebug"
+      @sample-saved="refresh"
     />
   </Page>
 </template>
