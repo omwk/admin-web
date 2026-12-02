@@ -12,7 +12,7 @@ import type {
   IntegrationStatus,
 } from '#/api/model/integration';
 
-import { reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 
 import {
   Alert,
@@ -22,6 +22,7 @@ import {
   Form,
   Input,
   message,
+  Modal,
   Select,
 } from 'ant-design-vue';
 
@@ -41,11 +42,14 @@ import {
 } from '../shared/options';
 import { bodyMethods, endpointMethods } from './curl-import';
 import CurlImportModal from './curl-import-modal.vue';
+import DebugPanel from './debug-panel.vue';
 import { derivePathParameters } from './path-parameters';
 import { responseNoteRows } from './response-notes';
 import ResponseNotesEditor from './response-notes-editor.vue';
 
 const props = defineProps<{
+  canDebug: boolean;
+  canManage: boolean;
   endpoint?: IntegrationEndpoint;
   integration?: Integration;
   open: boolean;
@@ -71,17 +75,44 @@ const draft = reactive({
   status: 'active' as IntegrationStatus,
 });
 const busy = ref(false);
+const debugBusy = ref(false);
+const formBusy = computed(() => busy.value || debugBusy.value);
+const debugAttempted = ref(false);
 const error = ref('');
+const errorAlert = ref<HTMLElement>();
 const importOpen = ref(false);
 const baseUrlUpdate = ref('');
-const endpointSaved = ref(false);
+const baseUrlPending = ref(false);
+const currentEndpoint = ref<IntegrationEndpoint>();
+const listChanged = ref(false);
+let savedDraft = '';
+let savedSample = '';
+const parameters = computed(() =>
+  draft.parameters.map((parameter) => ({
+    ...parameter,
+    name: parameter.in === 'path' ? parameter.name : parameter.name.trim(),
+  })),
+);
+
+function draftSnapshot() {
+  return JSON.stringify({ ...draft, response_sample: undefined });
+}
+
+function hasDraftChanges() {
+  return (
+    draftSnapshot() !== savedDraft || draft.response_sample !== savedSample
+  );
+}
 
 watch(
   [() => props.open, () => props.integration?.id, () => props.endpoint?.id],
   ([open]) => {
     importOpen.value = false;
     baseUrlUpdate.value = '';
-    endpointSaved.value = false;
+    baseUrlPending.value = false;
+    listChanged.value = false;
+    debugAttempted.value = false;
+    currentEndpoint.value = open ? props.endpoint : undefined;
     draft.headers = headerRows(open ? props.endpoint?.headers : undefined);
     if (!open) return;
     Object.assign(
@@ -126,6 +157,8 @@ watch(
           },
     );
     syncPathParameters();
+    savedDraft = draftSnapshot();
+    savedSample = draft.response_sample;
     error.value = '';
   },
   { immediate: true },
@@ -189,8 +222,23 @@ function applyImport(preview: CurlImport, updateBaseUrl: boolean) {
 }
 
 function close() {
-  if (endpointSaved.value) emit('saved');
+  if (listChanged.value) emit('saved');
   emit('close');
+}
+
+function requestClose() {
+  if (formBusy.value) return;
+  if (debugAttempted.value && (hasDraftChanges() || baseUrlUpdate.value)) {
+    Modal.confirm({
+      title: '还有未保存的修改',
+      content: '请先保存修改，或放弃修改并关闭抽屉。',
+      okText: '放弃修改',
+      cancelText: '继续编辑',
+      onOk: close,
+    });
+    return;
+  }
+  close();
 }
 
 async function saveBaseUrl(integrationId: number) {
@@ -208,21 +256,44 @@ async function saveBaseUrl(integrationId: number) {
   emit('integrationUpdated', updated);
 }
 
-async function save() {
+async function persist(
+  integrationId: number,
+  input?: IntegrationEndpointInput,
+) {
+  busy.value = true;
+  try {
+    if (input) {
+      const endpoint = currentEndpoint.value;
+      currentEndpoint.value = endpoint
+        ? await updateIntegrationEndpointApi(integrationId, endpoint.id, input)
+        : await createIntegrationEndpointApi(integrationId, input);
+      listChanged.value = true;
+      savedDraft = draftSnapshot();
+      savedSample = draft.response_sample;
+    }
+    if (baseUrlUpdate.value) {
+      baseUrlPending.value = true;
+      await saveBaseUrl(integrationId);
+      baseUrlUpdate.value = '';
+      baseUrlPending.value = false;
+    }
+    return currentEndpoint.value;
+  } catch (error_) {
+    const message = integrationErrorMessage(error_);
+    error.value = baseUrlPending.value
+      ? `端点已保存，基础地址更新失败：${message}`
+      : message;
+    return undefined;
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function save(forDebug: boolean) {
   const integrationId = props.integration?.id;
   if (!integrationId || busy.value) return;
-  if (endpointSaved.value) {
-    busy.value = true;
-    try {
-      await saveBaseUrl(integrationId);
-      close();
-    } catch (error_) {
-      error.value = `端点已保存，基础地址更新失败：${integrationErrorMessage(error_)}`;
-    } finally {
-      busy.value = false;
-    }
-    return;
-  }
+  error.value = '';
+  if (baseUrlPending.value) return persist(integrationId);
   if (!draft.name.trim() || !draft.code.trim() || !draft.path.trim()) {
     error.value = '请填写 code、名称和路径';
     return;
@@ -259,27 +330,23 @@ async function save() {
       return;
     }
   }
-  busy.value = true;
   try {
     const input: IntegrationEndpointInput = {
       ...(body_template === null ? {} : { body_template }),
       code: draft.code.trim(),
       cursor_path:
         draft.pagination_mode === 'cursor' ? draft.cursor_path.trim() : null,
-      external_id_path: props.endpoint?.external_id_path,
+      external_id_path: currentEndpoint.value?.external_id_path,
       headers,
-      items_path: props.endpoint?.items_path,
+      items_path: currentEndpoint.value?.items_path,
       method: draft.method,
       name: draft.name.trim(),
       offset_param:
         draft.pagination_mode === 'offset' ? draft.offset_param.trim() : null,
       pagination_mode: draft.pagination_mode,
-      parameters: draft.parameters.map((parameter) => ({
-        ...parameter,
-        name: parameter.in === 'path' ? parameter.name : parameter.name.trim(),
-      })),
+      parameters: parameters.value,
       path: draft.path.trim(),
-      resource: props.endpoint?.resource,
+      resource: currentEndpoint.value?.resource,
       response_notes,
       ...(draft.response_sample.trim()
         ? {
@@ -290,42 +357,64 @@ async function save() {
         : {}),
       status: draft.status,
     };
-    const saveRequest = props.endpoint
-      ? updateIntegrationEndpointApi(integrationId, props.endpoint.id, input)
-      : createIntegrationEndpointApi(integrationId, input);
-    await saveRequest;
-    endpointSaved.value = true;
-    if (baseUrlUpdate.value) await saveBaseUrl(integrationId);
-    close();
+    if (forDebug && currentEndpoint.value && !hasDraftChanges()) {
+      return baseUrlUpdate.value
+        ? persist(integrationId)
+        : currentEndpoint.value;
+    }
+    return persist(integrationId, input);
   } catch (error_) {
-    const message = integrationErrorMessage(error_);
-    error.value = endpointSaved.value
-      ? `端点已保存，基础地址更新失败：${message}`
-      : message;
-  } finally {
-    busy.value = false;
+    error.value = integrationErrorMessage(error_);
   }
+}
+
+async function saveAndClose() {
+  if (!props.canManage || formBusy.value) return;
+  if (await save(false)) close();
+}
+
+function debugParameters() {
+  syncPathParameters();
+  return parameters.value;
+}
+
+async function prepareDebugEndpoint() {
+  const endpoint = await save(true);
+  if (!endpoint && error.value) {
+    await nextTick();
+    errorAlert.value?.scrollIntoView({ block: 'nearest' });
+  }
+  return endpoint;
+}
+
+function showSavedSample(sample: unknown) {
+  savedSample = sample === undefined ? '' : JSON.stringify(sample, null, 2);
+  draft.response_sample = savedSample;
+  listChanged.value = true;
 }
 </script>
 
 <template>
   <Drawer
     :open="open"
-    :title="endpoint ? '编辑端点' : '新建端点'"
+    :title="currentEndpoint ? '编辑端点' : '新建端点'"
     width="min(1000px, 100vw)"
-    :closable="!busy"
+    :closable="!formBusy"
+    :keyboard="!formBusy"
     :mask-closable="false"
-    @close="close"
+    @close="requestClose"
   >
     <template #extra>
       <Button
-        :disabled="busy || endpointSaved || !integration"
+        :disabled="formBusy || baseUrlPending || !integration"
         @click="importOpen = true"
       >
         从 curl 导入
       </Button>
     </template>
-    <Alert v-if="error" :message="error" type="error" show-icon class="mb-4" />
+    <div v-if="error" ref="errorAlert" class="mb-4">
+      <Alert :message="error" type="error" show-icon />
+    </div>
     <Alert
       v-if="baseUrlUpdate"
       type="warning"
@@ -335,7 +424,7 @@ async function save() {
     />
     <Form
       layout="vertical"
-      :disabled="busy || endpointSaved"
+      :disabled="formBusy || baseUrlPending"
       autocomplete="off"
     >
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -343,7 +432,7 @@ async function save() {
           <Input
             v-model:value="draft.code"
             aria-label="端点 code"
-            :disabled="Boolean(endpoint)"
+            :disabled="Boolean(currentEndpoint)"
           />
         </Form.Item>
         <Form.Item label="名称" required>
@@ -535,17 +624,40 @@ async function save() {
         v-model="draft.response_notes"
         :sample="draft.response_sample"
       />
-      <p v-if="!endpoint" class="text-sm text-gray-500">
-        请先保存端点，再调试并保存响应样例。
-      </p>
     </Form>
+    <section
+      v-if="open && canDebug"
+      aria-labelledby="integration-endpoint-debug"
+      class="mt-6 border-t pt-4"
+    >
+      <h3 id="integration-endpoint-debug" class="mb-2 font-medium">调试</h3>
+      <p v-if="!currentEndpoint" class="mb-2 text-sm text-gray-500">
+        发送调试请求前会先保存端点。
+      </p>
+      <DebugPanel
+        :can-manage="canManage"
+        :disabled="busy"
+        :get-parameters="debugParameters"
+        :integration-headers="integration?.headers"
+        :method="draft.method"
+        :parameters="parameters"
+        :path="draft.path"
+        :prepare-endpoint="prepareDebugEndpoint"
+        @busy="debugBusy = $event"
+        @sample-saved="showSavedSample"
+        @sent="debugAttempted = true"
+      />
+    </section>
     <template #footer>
       <div class="flex justify-end gap-2">
-        <Button :disabled="busy" @click="close">
-          {{ endpointSaved ? '关闭' : '取消' }}
-        </Button>
-        <Button type="primary" :loading="busy" @click="save">
-          {{ endpointSaved ? '重试更新基础地址' : '保存' }}
+        <Button :disabled="formBusy" @click="requestClose">取消</Button>
+        <Button
+          type="primary"
+          :disabled="!canManage || debugBusy"
+          :loading="busy && !debugBusy"
+          @click="saveAndClose"
+        >
+          {{ baseUrlPending ? '重试更新基础地址' : '保存' }}
         </Button>
       </div>
     </template>

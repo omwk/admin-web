@@ -1,0 +1,7 @@
+最终浏览器验收的端点、接入、两个账号和两个角色均通过 API 删除，返回 HTTP 204。接入列表剩余 0 条。
+Stop-Process (port 18086) -> stopped
+Stop-Process (port 15626) -> stopped
+dropdb fe026_examples_1ffabae -> exit 0; pg_database matching rows: 0
+docker stop fe026-examples-redis -> exit 0; matching containers: 0
+Listeners on 15626, 18086, 18087 and 16386: 0
+Temporary seed password file removed.
