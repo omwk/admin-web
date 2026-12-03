@@ -21,5 +21,8 @@ export function gatewayClientSaveError(error: unknown) {
 
 export function isGatewayVersionConflict(error: unknown) {
   const failure = toApiError(error);
-  return failure.status === 409 || failure.code === 10_409;
+  return (
+    failure.code === 10_409 ||
+    (failure.code === undefined && failure.status === 409)
+  );
 }
