@@ -2,7 +2,14 @@ import type { PageResult } from './response';
 
 export type GatewayStatus = 'active' | 'suspended';
 export type GatewayRouteStatus = 'disabled' | 'enabled';
-export type GatewayMethod = 'DELETE' | 'GET' | 'HEAD' | 'POST' | 'PUT';
+export type GatewayRouteType = 'builtin' | 'proxy';
+export type GatewayMethod =
+  | 'DELETE'
+  | 'GET'
+  | 'HEAD'
+  | 'PATCH'
+  | 'POST'
+  | 'PUT';
 export type GatewayVisibility = 'private' | 'public';
 export type GatewayBillingMode = 'free' | 'package' | 'per_call';
 export type GatewayRouteBillingMode = 'free' | 'per_call';
@@ -67,6 +74,10 @@ export interface GatewayRoute {
   code: string;
   currency: string;
   id: number;
+  integration_id?: number;
+  integration_name?: string;
+  endpoint_id?: number;
+  endpoint_code?: string;
   method: GatewayMethod;
   name: string;
   path: string;
@@ -76,6 +87,7 @@ export interface GatewayRoute {
   units_per_call: null | number;
   version: number;
   visibility: GatewayVisibility;
+  route_type?: GatewayRouteType;
 }
 
 export interface GatewayRouteInput {
@@ -83,6 +95,8 @@ export interface GatewayRouteInput {
   capability: string;
   code: string;
   currency: string;
+  endpoint_id?: number;
+  integration_id?: number;
   method: GatewayMethod;
   name: string;
   path: string;
@@ -91,6 +105,7 @@ export interface GatewayRouteInput {
   status: GatewayRouteStatus;
   units_per_call: null | number;
   visibility: GatewayVisibility;
+  route_type?: GatewayRouteType;
 }
 
 export interface GatewayRouteUpdate extends GatewayRouteInput {

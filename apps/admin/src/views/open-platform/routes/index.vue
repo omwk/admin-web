@@ -2,6 +2,7 @@
 import type { GatewayRoute } from '#/api/model/gateway';
 
 import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -9,12 +10,14 @@ import { Alert, Button, Card, Empty, Table, Tag } from 'ant-design-vue';
 
 import { getGatewayRoutesApi } from '#/api/core/gateway';
 import { hasPermission } from '#/auth/permission';
+import { componentRegistry } from '#/router/component-registry';
 import Forbidden from '#/views/_core/fallback/forbidden.vue';
 
 import { gatewayErrorMessage } from '../shared/gateway-error';
 import RouteFormDrawer from './route-form-drawer.vue';
 
 defineOptions({ name: 'OpenPlatformRoutes' });
+const router = useRouter();
 const allowed = computed(() => hasPermission('gateway:route:list'));
 const canCreateRoute = computed(() => hasPermission('gateway:route:create'));
 const canUpdateRoute = computed(() => hasPermission('gateway:route:update'));
@@ -25,6 +28,8 @@ const formOpen = ref(false);
 const editing = ref<GatewayRoute>();
 let sequence = 0;
 const columns = [
+  { dataIndex: 'route_type', title: '类型', width: 100 },
+  { dataIndex: 'upstream', title: '上游', width: 200 },
   { dataIndex: 'code', title: 'Code', width: 180 },
   { dataIndex: 'name', title: '名称', width: 180 },
   { dataIndex: 'method_path', title: '方法 / 路径', width: 300 },
@@ -33,6 +38,19 @@ const columns = [
   { dataIndex: 'status', title: '状态', width: 100 },
   { dataIndex: 'actions', title: '操作', width: 100 },
 ];
+
+function goToUpstream(route: GatewayRoute) {
+  if (route.integration_id === undefined) return;
+  const component = componentRegistry['integration/endpoints/index'];
+  const routeRecord = router
+    .getRoutes()
+    .find(({ components }) => components?.default === component);
+  if (!routeRecord?.name) return;
+  void router.push({
+    name: routeRecord.name,
+    query: { integration_id: String(route.integration_id) },
+  });
+}
 
 async function refresh() {
   const current = ++sequence;
@@ -97,7 +115,7 @@ onMounted(() => {
         :data-source="rows"
         :loading="loading"
         :pagination="false"
-        :scroll="{ x: 1120 }"
+        :scroll="{ x: 1420 }"
       >
         <template #emptyText>
           <Empty v-if="!loading && !error" description="暂无 API 路由">
@@ -110,6 +128,23 @@ onMounted(() => {
           }}</span>
         </template>
         <template #bodyCell="{ column, record }">
+          <template v-if="column.dataIndex === 'route_type'">
+            <Tag :color="record.route_type === 'proxy' ? 'blue' : 'default'">
+              {{ record.route_type === 'proxy' ? '代理' : '内置' }}
+            </Tag>
+          </template>
+          <template v-else-if="column.dataIndex === 'upstream'">
+            <Button
+              v-if="record.route_type === 'proxy' && record.integration_id"
+              type="link"
+              class="!p-0"
+              @click="goToUpstream(record as GatewayRoute)"
+            >
+              {{ record.integration_name || `接入 ${record.integration_id}` }} /
+              {{ record.endpoint_code || `端点 ${record.endpoint_id}` }}
+            </Button>
+            <span v-else>—</span>
+          </template>
           <template v-if="column.dataIndex === 'code'">
             <code>{{ record.code }}</code>
           </template>

@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 
 export const origin = process.env.FE_IDN_ORIGIN || 'http://127.0.0.1:5668';
 const hashRouting = process.env.FE_IDN_ROUTER_MODE !== 'history';
-const pageURL = (path) => origin + (hashRouting ? '/#' : '') + path;
+export const pageURL = (path) => origin + (hashRouting ? '/#' : '') + path;
 const backend = process.env.FE_IDN_BACKEND || 'http://127.0.0.1:18080';
 export const output = new URL(
   '../../../docs/evidence/fe-idn-001/',
@@ -44,29 +44,34 @@ export async function api(path, method = 'GET', body, bearer = adminToken) {
   );
   return result.data;
 }
-export async function setup() {
+export async function setup({
+  apiLogin = true,
+  outputDirectory = output,
+} = {}) {
   assert.ok(process.env.FE_IDN_ADMIN_PASSWORD, 'Set FE_IDN_ADMIN_PASSWORD');
   secrets.add(process.env.FE_IDN_ADMIN_PASSWORD);
-  const auth = await api(
-    '/auth/login',
-    'POST',
-    {
-      tenant: 'default',
-      account: 'admin',
-      password: process.env.FE_IDN_ADMIN_PASSWORD,
-    },
-    null,
-  );
-  adminToken = auth.access_token;
-  secrets.add(adminToken);
-  secrets.add(auth.refresh_token);
-  await mkdir(output, { recursive: true });
+  if (apiLogin) {
+    const auth = await api(
+      '/auth/login',
+      'POST',
+      {
+        tenant: 'default',
+        account: 'admin',
+        password: process.env.FE_IDN_ADMIN_PASSWORD,
+      },
+      null,
+    );
+    adminToken = auth.access_token;
+    secrets.add(adminToken);
+    secrets.add(auth.refresh_token);
+  }
+  await mkdir(outputDirectory, { recursive: true });
   return chromium.launch({
     headless: true,
     channel: process.env.FE_IDN_BROWSER_CHANNEL || 'msedge',
   });
 }
-export async function login(page) {
+export async function login(page, { useForApi = false } = {}) {
   await page.goto(pageURL('/auth/login?tenant=default'));
   await page.getByLabel('企业代码', { exact: true }).fill('default');
   await page.getByLabel('账号', { exact: true }).fill('admin');
@@ -79,6 +84,7 @@ export async function login(page) {
   assert.equal(result.status, 200);
   secrets.add(result.data.access_token);
   secrets.add(result.data.refresh_token);
+  if (useForApi) adminToken = result.data.access_token;
   await page.waitForURL(
     (url) =>
       !(hashRouting ? url.hash.slice(1) : url.pathname).startsWith('/auth/'),
@@ -124,6 +130,7 @@ export async function response(page, path, method, action) {
     status: result.status(),
     code: envelope.code,
     data: envelope.data,
+    message: envelope.message,
     url: new URL(result.url()),
   };
 }

@@ -38,4 +38,11 @@ describe('gateway error messages', () => {
     expect(isGatewayVersionConflict(conflict)).toBe(true);
     expect(gatewayClientSaveError(conflict)).toBe('已被他人修改，请刷新');
   });
+
+  it('shows the backend path-conflict message without treating it as a version conflict', () => {
+    const message = '路径 /open/v1/usage 已被路由 usage.read 使用';
+    const conflict = new ApiError({ code: 10_004, message, status: 409 });
+    expect(isGatewayVersionConflict(conflict)).toBe(false);
+    expect(gatewayRouteSaveError(conflict)).toBe(message);
+  });
 });
