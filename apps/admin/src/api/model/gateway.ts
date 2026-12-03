@@ -188,6 +188,7 @@ export interface GatewaySummaryQuery {
 
 export interface GatewayTryInput {
   body?: unknown;
+  path?: string;
   query?: Record<string, string>;
   route_id: number;
 }
@@ -195,10 +196,11 @@ export interface GatewayTryInput {
 export interface GatewayTryResult {
   billing: {
     billed: boolean;
-    mode: GatewayRouteBillingMode;
+    mode: GatewayBillingMode;
     units: number;
   };
-  error_code?: number;
+  call_id: string;
+  error_code: number;
   latency_ms: number;
   response: unknown;
   status_code: number;

@@ -4,31 +4,6 @@ export function secretPrefix(
   return 'secret_prefix' in secret ? secret.secret_prefix : secret.prefix;
 }
 
-export function parseTryQuery(value: string): Record<string, string> {
-  const query: Record<string, string> = {};
-  for (const [index, line] of value.split(/\r?\n/).entries()) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    const separator = trimmed.indexOf('=');
-    const key = trimmed.slice(0, separator).trim();
-    if (separator <= 0 || !key)
-      throw new Error(`第 ${index + 1} 行格式应为 key=value`);
-    if (Object.hasOwn(query, key))
-      throw new Error(`第 ${index + 1} 行参数名重复：${key}`);
-    query[key] = trimmed.slice(separator + 1).trim();
-  }
-  return query;
-}
-
-export function tryBody(value: string): unknown {
-  if (!value.trim()) return undefined;
-  try {
-    return JSON.parse(value);
-  } catch {
-    throw new Error('Body 必须是有效 JSON');
-  }
-}
-
 export function activeGatewayGrants<
   T extends {
     expires_at: null | string;

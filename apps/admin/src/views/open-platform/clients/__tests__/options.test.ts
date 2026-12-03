@@ -3,23 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   activeGatewayGrants,
   parseIpWhitelist,
-  parseTryQuery,
   secretPrefix,
   startSecretCountdown,
-  tryBody,
 } from '../options';
 
 afterEach(() => vi.useRealTimers());
 
 describe('gateway client options', () => {
-  it('parses query rows, JSON bodies, and IP lists', () => {
-    expect(parseTryQuery('page=1\nfilter=a=b')).toEqual({
-      filter: 'a=b',
-      page: '1',
-    });
-    expect(() => parseTryQuery('page=1\npage=2')).toThrow('参数名重复');
-    expect(tryBody('{"page":1}')).toEqual({ page: 1 });
-    expect(() => tryBody('{')).toThrow('有效 JSON');
+  it('parses and deduplicates IP lists', () => {
     expect(parseIpWhitelist('192.0.2.1\n192.0.2.1, 2001:db8::1')).toEqual([
       '192.0.2.1',
       '2001:db8::1',
