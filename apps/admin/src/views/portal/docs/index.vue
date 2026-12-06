@@ -84,5 +84,10 @@ onMounted(() => void load());
         }}</pre>
       </Typography.Paragraph>
     </Card>
+    <Card title="用量统计">
+      <p class="text-sm leading-6">
+        <code>/open/v1/usage</code> 等元接口不计入调用明细，也不计费。
+      </p>
+    </Card>
   </div>
 </template>
