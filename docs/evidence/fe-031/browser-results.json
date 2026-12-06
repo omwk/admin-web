@@ -1,0 +1,337 @@
+{
+  "startedAt": "2026-12-06T03:29:10.157Z",
+  "marker": "FE-031-6b7b5667-e281-4d9f-9bf5-7dc7bb318f46",
+  "front": "http://127.0.0.1:5668",
+  "apiRoot": "http://127.0.0.1:18080",
+  "account": "portal-test",
+  "fixture": {
+    "inviteId": 83,
+    "tenantId": 1,
+    "userId": 183,
+    "clientId": 25,
+    "appId": "01M94PDBFHBTZFQNKVCBWYXW25",
+    "mintKey": "FE-031-6b7b5667-e281-4d9f-9bf5-7dc7bb318f46-mint",
+    "codeId": 1
+  },
+  "steps": {
+    "1": {
+      "result": "pass",
+      "path": "/portal/overview",
+      "sidebar": false,
+      "adminMenuCount": 0,
+      "screenshot": "01-overview.png"
+    },
+    "2": {
+      "result": "pass",
+      "balanceCents": 0,
+      "keyCount": 0,
+      "monthSpentCents": 0,
+      "recentCalls": 0
+    },
+    "3": {
+      "result": "pass",
+      "dailyLimitCents": 100,
+      "issueCacheControl": "no-store",
+      "secretMatchedModal": true,
+      "listHasSecretMetadata": true,
+      "secretAbsentAfterClose": true,
+      "secretAbsentFromLocalStorageAndUrl": true,
+      "screenshots": ["03-key-once-redacted.png", "03-key-list.png"]
+    },
+    "4": {
+      "result": "pass",
+      "status": 201,
+      "amountCents": 500,
+      "count": 1
+    },
+    "5": {
+      "result": "pass",
+      "balanceCents": 500,
+      "topupRowVisible": true,
+      "screenshot": "05-wallet.png"
+    },
+    "6": {
+      "result": "blocked",
+      "portalGrantAvailable": false,
+      "adminStatus": 404,
+      "code": 10003,
+      "message": "资源不存在或不可访问",
+      "screenshot": "06-key-actions.png",
+      "adminResponseScreenshot": "06-admin-grant-404.png",
+      "screenshotResponseTraceId": "01M94PFBZRJBXDBJWBAHB2MFNE"
+    },
+    "7": {
+      "result": "pass",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDDDBN0JBMA5AKBCBV7CA",
+      "callId": null
+    },
+    "8": {
+      "result": "fail",
+      "matchingTraceInPortal": false,
+      "usageTotal": 0,
+      "monthSpentCents": 0,
+      "screenshot": "08-usage.png"
+    },
+    "9": {
+      "result": "pass",
+      "method": "portal-api",
+      "buttonEnabledAfterReentry": false,
+      "secretIdFromList": 25,
+      "revokeStatus": 204,
+      "secretStatus": "revoked",
+      "retry": {
+        "status": 401,
+        "code": 80102,
+        "message": "应用凭证不可用",
+        "traceId": "01M94PDDWC1XB8NK9R4MYDRDF8",
+        "callId": null
+      }
+    }
+  },
+  "http": [
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PBZ0X2TF3HFC3HA98B866"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/invites",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PBZ7V285HCZ1B3J42YCGW"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/invite/accept",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PBZZ1QRM7RAMCDPMF47AQ"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PC2X0G743WMC69S0ST0F4"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/menus",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PC38Q3RQDKBE558J4D4Y2"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": 204,
+      "traceId": null
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": 204,
+      "traceId": null
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PD6D9DSZGTNEVFK5JY8NA"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PD9D5JZX6Y5F14S0TYTWC"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/menus",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PD9QXZAPHY7M418YM5R2Z"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/keys",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDBFBTNT2G2RHRKFMNJPK"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/keys",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDC2930M0FGMCH5A0KFAR"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/recharge-codes",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDC55KTGXR65X86JAGG7E"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/redeem",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDCBTFH5FVQRRFERRZ6W9"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/redeem",
+      "status": 400,
+      "code": 90301,
+      "message": "兑换码无效",
+      "traceId": "01M94PDCZMAQHNBPGYJCC7KTTQ"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/api-routes",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDD0F5KBD3JF8C44PPXW4"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/api-clients/25/routes",
+      "status": 404,
+      "code": 10003,
+      "message": "资源不存在或不可访问",
+      "traceId": "01M94PDD0XSA9YFD23YWXSXHPX"
+    },
+    {
+      "method": "GET",
+      "path": "/open/v1/usage",
+      "signatureVersion": 2,
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDDDBN0JBMA5AKBCBV7CA",
+      "callId": null
+    },
+    {
+      "method": "GET",
+      "path": "/portal/usage",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDDGQCPCKCVPK82T1BJ4E"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/usage/summary",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDDN1MT1PNSYX25TE1Q33"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/account",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDDQJAS9XE0W9XFNTED35"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/keys/25/secrets/25/revoke",
+      "status": 204,
+      "traceId": null
+    },
+    {
+      "method": "GET",
+      "path": "/portal/keys",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDDW02BD5HTAZMNZBFSFJ"
+    },
+    {
+      "method": "GET",
+      "path": "/open/v1/usage",
+      "signatureVersion": 2,
+      "status": 401,
+      "code": 80102,
+      "message": "应用凭证不可用",
+      "traceId": "01M94PDDWC1XB8NK9R4MYDRDF8",
+      "callId": null
+    },
+    {
+      "method": "GET",
+      "path": "/portal/meta",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94PDDYVMCY4C3Y3C7PCFCY9"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": 204,
+      "traceId": null
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": 204,
+      "traceId": null
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": 204
+    }
+  ],
+  "checks": {
+    "directPortal": true,
+    "reusedCode": {
+      "status": 400,
+      "message": "兑换码无效"
+    },
+    "usage30": {
+      "totalCalls": 0
+    },
+    "docs": {
+      "publicBaseUrlMatches": true,
+      "signatureVersion": "2"
+    }
+  },
+  "route": {
+    "code": "usage.read",
+    "id": 1,
+    "billingMode": "free",
+    "priceCents": 0
+  },
+  "finishedAt": "2026-12-06T03:29:58.671Z"
+}

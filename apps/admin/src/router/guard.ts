@@ -70,10 +70,13 @@ function createRouterGuard(router: Router) {
       accessStore.setAccessMenus(accessibleMenus);
       accessStore.setAccessRoutes(accessibleRoutes);
       accessStore.setIsAccessChecked(true);
-      const path =
-        to.path === preferences.app.defaultHomePath
-          ? userStore.userInfo?.homePath || to.path
-          : to.path;
+      let path = to.path;
+      if (to.path === preferences.app.defaultHomePath) {
+        path =
+          accessStore.accessMenus.length === 0
+            ? '/portal/overview'
+            : '/dashboard';
+      }
       return { path, hash: to.hash, query: to.query, replace: true };
     } catch (error) {
       if (isCancel(error)) return false;

@@ -1,0 +1,135 @@
+{
+  "startedAt": "2026-12-06T04:17:26.723Z",
+  "account": "portal-test",
+  "marker": "FE-031-c8f1394b-2d3f-4e92-af23-6532f8ef0211",
+  "provisionedName": "历史密钥验收 f8ef0211",
+  "fixture": {
+    "inviteId": 84,
+    "tenantId": 1,
+    "userId": 184,
+    "clientId": 26,
+    "appId": "01M94S4K4308XSRWEKRRP7KM37",
+    "olderSecretId": 26,
+    "newerSecretId": 27
+  },
+  "requests": [
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200,
+      "code": 0,
+      "message": "ok"
+    },
+    {
+      "path": "/admin/invites",
+      "method": "POST",
+      "status": 201,
+      "code": 0,
+      "message": "ok"
+    },
+    {
+      "path": "/auth/invite/accept",
+      "method": "POST",
+      "status": 201,
+      "code": 0,
+      "message": "ok"
+    },
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94S4HC2QK554W1BKX8C9VN0"
+    },
+    {
+      "path": "/portal/keys",
+      "method": "POST",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94S4K3WDJYWFF9ZZFDGJFG5"
+    },
+    {
+      "path": "/portal/keys/26/secrets",
+      "method": "POST",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94S4N6Z29DH0NT0PF70MVRR"
+    },
+    {
+      "path": "/auth/logout",
+      "method": "POST",
+      "status": 204
+    },
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94S4SHAJK91X9ZGQC2K69ZW"
+    },
+    {
+      "path": "/portal/keys",
+      "method": "GET",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M94S4TYC4SDRMG5JCR52KN15"
+    },
+    {
+      "method": "GET",
+      "path": "/open/v1/usage",
+      "check": "older-before",
+      "signatureVersion": 2,
+      "status": 200,
+      "code": 0,
+      "traceId": "01M94S4V5FC4PT81HY55K7S7SQ"
+    },
+    {
+      "path": "/portal/keys/26/secrets/26/revoke",
+      "method": "POST",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/open/v1/usage",
+      "check": "older-after",
+      "signatureVersion": 2,
+      "status": 401,
+      "code": 80102,
+      "traceId": "01M94S4XZZTMEXAE9A8MPBAKA1"
+    },
+    {
+      "method": "GET",
+      "path": "/open/v1/usage",
+      "check": "newer-after",
+      "signatureVersion": 2,
+      "status": 200,
+      "code": 0,
+      "traceId": "01M94S4Y0DHBNWBGP9MSCF2XYK"
+    },
+    {
+      "path": "/auth/logout",
+      "method": "POST",
+      "status": 204
+    },
+    {
+      "path": "/auth/logout",
+      "method": "POST",
+      "status": 204
+    }
+  ],
+  "checks": {
+    "separateLogin": true,
+    "twoSecretRows": true,
+    "olderSecretSelectedByListedId": true,
+    "revokedButtonDisabled": true,
+    "newerSecretUnchanged": true,
+    "noPlaintextInListStorageOrLogs": true,
+    "screenshots": ["09-before-revoke.png", "09-after-revoke.png"]
+  },
+  "finishedAt": "2026-12-06T04:17:46.249Z"
+}

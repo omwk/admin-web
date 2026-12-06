@@ -1,0 +1,103 @@
+export interface PortalAccount {
+  balance_cents: number;
+  key_count: number;
+  month_spent_cents: number;
+}
+
+export interface PortalMeta {
+  public_base_url: string;
+  signature_version: string;
+}
+
+export interface PortalKey {
+  app_id: string;
+  id: number;
+  month_spent_cents: number;
+  spend_limit_monthly_cents: number;
+  name: string;
+  spend_limit_daily_cents: number;
+  status: 'active' | 'suspended';
+}
+
+export interface PortalKeySecret {
+  expires_at: null | string;
+  id: number;
+  last_used_at: null | string;
+  prefix: string;
+  status: 'active' | 'expired' | 'revoked';
+}
+
+export interface PortalListedKey extends PortalKey {
+  secrets: PortalKeySecret[];
+}
+
+export interface PortalKeyCreateInput {
+  name: string;
+  ip_whitelist?: string[];
+}
+
+export interface PortalIssuedSecret {
+  id: number;
+  prefix: string;
+  secret: string;
+}
+
+export interface PortalKeyCreated {
+  client: PortalKey;
+  key: PortalIssuedSecret;
+}
+
+export type PortalKeyUpdate = {
+  spend_limit_daily_cents?: number;
+  spend_limit_monthly_cents?: number;
+  status?: PortalKey['status'];
+};
+
+export interface PortalUsage {
+  called_at: string;
+  cost_cents: number;
+  latency_ms: number;
+  path: string;
+  route_code: string;
+  status_code: number;
+  trace_id: string;
+}
+
+export interface PortalUsageQuery {
+  from: string;
+  page: number;
+  page_size: number;
+  to: string;
+}
+
+export type PortalUsageSummaryQuery = Pick<PortalUsageQuery, 'from' | 'to'>;
+
+export interface PortalUsagePage {
+  list: PortalUsage[];
+  total: number;
+}
+
+export interface PortalUsageSummary {
+  total_calls: number;
+  cost_cents: number;
+  p95_latency_ms: number;
+  success_rate: number;
+}
+
+export interface PortalWalletTransaction {
+  amount_cents: number;
+  app_id: string;
+  balance_after_cents: number;
+  call_id: string;
+  occurred_at: string;
+  type: string;
+}
+
+export interface PortalWalletTransactionPage {
+  list: PortalWalletTransaction[];
+  total: number;
+}
+
+export interface PortalRedeemResult {
+  balance_cents: number;
+}
