@@ -1,0 +1,72 @@
+import type { ApiRequestConfig } from '#/api/client';
+import type {
+  PortalAccount,
+  PortalIssuedSecret,
+  PortalKey,
+  PortalKeyCreated,
+  PortalKeyCreateInput,
+  PortalKeyUpdate,
+  PortalListedKey,
+  PortalMeta,
+  PortalRedeemResult,
+  PortalUsagePage,
+  PortalUsageQuery,
+  PortalUsageSummary,
+  PortalUsageSummaryQuery,
+  PortalWalletTransactionPage,
+} from '#/api/model/portal';
+
+import { requestClient } from '#/api/request';
+
+const read: ApiRequestConfig = {
+  silent: true,
+  preserveBusinessMessage: true,
+};
+const write: ApiRequestConfig = {
+  preserveBusinessMessage: true,
+  silent: true,
+};
+
+export const getPortalAccountApi = () =>
+  requestClient.get<PortalAccount>('/portal/account', read);
+export const getPortalWalletTransactionsApi = () =>
+  requestClient.get<PortalWalletTransactionPage>('/portal/wallet/txns', {
+    ...read,
+    params: { page: 1, page_size: 20 },
+  });
+export const redeemPortalCodeApi = (code: string) =>
+  requestClient.post<PortalRedeemResult>('/portal/redeem', { code }, write);
+export const getPortalKeysApi = () =>
+  requestClient.get<PortalListedKey[]>('/portal/keys', read);
+export const createPortalKeyApi = (input: PortalKeyCreateInput) =>
+  requestClient.post<PortalKeyCreated>('/portal/keys', input, write);
+export const updatePortalKeyApi = (id: number, input: PortalKeyUpdate) =>
+  requestClient.request<PortalKey>(`/portal/keys/${id}`, {
+    ...write,
+    data: input,
+    method: 'PATCH',
+  });
+export const rotatePortalKeyApi = (id: number) =>
+  requestClient.post<PortalIssuedSecret>(
+    `/portal/keys/${id}/secrets`,
+    undefined,
+    write,
+  );
+export const revokePortalKeySecretApi = (id: number, secretId: number) =>
+  requestClient.post<undefined>(
+    `/portal/keys/${id}/secrets/${secretId}/revoke`,
+    undefined,
+    write,
+  );
+export const getPortalUsageApi = (query: PortalUsageQuery) =>
+  requestClient.get<PortalUsagePage>('/portal/usage', {
+    ...read,
+    params: query,
+  });
+export const getPortalUsageSummaryApi = (query: PortalUsageSummaryQuery) =>
+  requestClient.get<PortalUsageSummary>('/portal/usage/summary', {
+    ...read,
+    params: query,
+  });
+export const getPortalMetaApi = () =>
+  requestClient.get<PortalMeta>('/portal/meta', read);
