@@ -3,21 +3,28 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createPortalKeyApi,
   getPortalAccountApi,
+  getPortalKeyRoutesApi,
   getPortalKeysApi,
   getPortalMetaApi,
+  getPortalRoutesApi,
   getPortalUsageApi,
   getPortalUsageSummaryApi,
   getPortalWalletTransactionsApi,
   redeemPortalCodeApi,
   revokePortalKeySecretApi,
   rotatePortalKeyApi,
+  subscribePortalKeyRouteApi,
+  unsubscribePortalKeyRouteApi,
   updatePortalKeyApi,
 } from '../core/portal';
 
 const get = vi.hoisted(() => vi.fn());
+const remove = vi.hoisted(() => vi.fn());
 const post = vi.hoisted(() => vi.fn());
 const request = vi.hoisted(() => vi.fn());
-vi.mock('#/api/request', () => ({ requestClient: { get, post, request } }));
+vi.mock('#/api/request', () => ({
+  requestClient: { delete: remove, get, post, request },
+}));
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -92,5 +99,22 @@ describe('portal requests', () => {
       },
     });
     expect(get).toHaveBeenNthCalledWith(6, '/portal/meta', options);
+  });
+
+  it('subscribes by route ID and unsubscribes by grant ID', async () => {
+    const options = { preserveBusinessMessage: true, silent: true };
+    await getPortalRoutesApi();
+    await getPortalKeyRoutesApi(8);
+    await subscribePortalKeyRouteApi(8, 17);
+    await unsubscribePortalKeyRouteApi(8, 52);
+
+    expect(get).toHaveBeenNthCalledWith(1, '/portal/routes', options);
+    expect(get).toHaveBeenNthCalledWith(2, '/portal/keys/8/routes', options);
+    expect(post).toHaveBeenCalledWith(
+      '/portal/keys/8/routes',
+      { route_id: 17 },
+      options,
+    );
+    expect(remove).toHaveBeenCalledWith('/portal/keys/8/routes/52', options);
   });
 });

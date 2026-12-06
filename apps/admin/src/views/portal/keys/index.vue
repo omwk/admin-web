@@ -38,6 +38,7 @@ import {
   formatPortalMoney,
   yuanToCents,
 } from '../shared/format';
+import RouteSubscriptionsDrawer from './route-subscriptions-drawer.vue';
 
 defineOptions({ name: 'PortalKeys' });
 const keys = ref<PortalListedKey[]>([]);
@@ -47,6 +48,7 @@ const error = ref('');
 const createOpen = ref(false);
 const editOpen = ref(false);
 const editing = ref<PortalKey>();
+const subscriptionsKey = ref<PortalKey>();
 const secretOpen = ref(false);
 const visibleSecret = ref('');
 const draft = ref({ name: '', todayLimit: 0, monthLimit: 0 });
@@ -357,6 +359,13 @@ onBeforeUnmount(clearSecret);
             >
               轮换
             </Button>
+            <Button
+              size="small"
+              :disabled="busy"
+              @click="subscriptionsKey = record as PortalKey"
+            >
+              订阅 API
+            </Button>
           </div>
         </template>
         <template #expandedRowRender="{ record: key }">
@@ -407,6 +416,11 @@ onBeforeUnmount(clearSecret);
         </template>
       </Table>
     </Card>
+    <RouteSubscriptionsDrawer
+      v-if="subscriptionsKey"
+      :api-key="subscriptionsKey"
+      @close="subscriptionsKey = undefined"
+    />
     <Modal
       :open="createOpen"
       title="创建 Key"

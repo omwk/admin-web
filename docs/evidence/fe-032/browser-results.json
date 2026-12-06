@@ -1,0 +1,382 @@
+{
+  "startedAt": "2026-12-06T11:08:44.330Z",
+  "marker": "FE-032-e9830a3a-2b02-44a9-b611-41dfe8ca69b9",
+  "account": "portal-test",
+  "keyName": "FE-032 验收 Key e8ca69b9",
+  "fixture": {
+    "orders": 0,
+    "foreignKeyId": 22,
+    "integrationId": 47,
+    "endpointId": 55,
+    "routes": [
+      {
+        "id": 38,
+        "code": "fe032.sample.e8ca69b9",
+        "name": "FE-032 验收代理",
+        "path": "/open/v1/fe032-sample-e8ca69b9",
+        "visibility": "public",
+        "status": "enabled",
+        "price_cents": 125,
+        "units_per_call": 1
+      },
+      {
+        "id": 39,
+        "code": "fe032.private.e8ca69b9",
+        "name": "FE-032 非公开对照",
+        "path": "/open/v1/fe032-private-e8ca69b9",
+        "visibility": "private",
+        "status": "enabled",
+        "price_cents": 125,
+        "units_per_call": 1
+      },
+      {
+        "id": 40,
+        "code": "fe032.disabled.e8ca69b9",
+        "name": "FE-032 停用对照",
+        "path": "/open/v1/fe032-disabled-e8ca69b9",
+        "visibility": "public",
+        "status": "disabled",
+        "price_cents": 125,
+        "units_per_call": 1
+      }
+    ],
+    "visible": ["fe032.sample.e8ca69b9", "jiexi", "order.status", "usage.read"],
+    "inviteId": 86,
+    "tenantId": 1,
+    "userId": 186,
+    "clientId": 28,
+    "appId": "01M95GNMA3ED1MFEMG3PX8AXF5",
+    "olderSecretId": 30,
+    "currentSecretId": 31,
+    "codeId": 3
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GNF4XZGM419CJBA667A19"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/invites",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GNFBGKCE71BRK6FSBSZ9J"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/invite/accept",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GNFS14SCGVWQ5ZP7ZKD92"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GNKBQ6YR5J3Q898V2XMAC"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/keys",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GNM9EJG76Z52T4F3ETMPK"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/keys/28/secrets",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GNMB8Y5006SMDFC2TW98E"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": 204
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GNTZ5EHY6RQCQQW5N5908"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/keys",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GNW60PH3H63S2DTA6JGGN"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/keys/28/secrets/30/revoke",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/portal/keys",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GNX2DYH3ZTDZC3NQ1Y0ET"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP04ZZNZQDGHR6A9Y8B62"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/keys",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP19DTH2D8F36DVB40FVG"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/routes",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP233YECAY1CGDWXYKW6G"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/keys/28/routes",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP233YECAY1CGE09EM6SB"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/routes",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP2W4E7DM317GT3TJ32EW"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/keys/28/routes",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP2W4E7DM317GT6V4K5RA"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/keys/28/routes",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP3P143PWEH2VSWST5D8G"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/keys/28/routes",
+      "status": 409,
+      "code": 10004,
+      "message": "路由已订阅",
+      "traceId": "01M95GP542NZB96SMHQR3H359M"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/keys/28/routes",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP54RJTNJ07B08RJ1CGDA"
+    },
+    {
+      "method": "GET",
+      "path": "/open/v1/fe032-sample-e8ca69b9",
+      "status": 401,
+      "code": 80102,
+      "message": "应用凭证不可用",
+      "traceId": "01M95GP573VJ2ND2VRJCBK0M3P",
+      "check": "revoked-secret",
+      "signatureVersion": 2,
+      "callId": null
+    },
+    {
+      "method": "GET",
+      "path": "/portal/keys/22/routes",
+      "status": 404,
+      "code": 10003,
+      "message": "资源不存在或不可访问",
+      "traceId": "01M95GP57KF1ZS2CWTKRYPTVAC"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/keys/22/routes",
+      "status": 404,
+      "code": 10003,
+      "message": "资源不存在或不可访问",
+      "traceId": "01M95GP5838Y0AEG4FGWQ55VAG"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/recharge-codes",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP58QB4XHFXQV0Z5DNVB7"
+    },
+    {
+      "method": "POST",
+      "path": "/portal/redeem",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP59EQ57ZTDANTWZ6YK81"
+    },
+    {
+      "method": "GET",
+      "path": "/open/v1/fe032-sample-e8ca69b9",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP5AHGDNT1Z3H1NGBE7RJ",
+      "check": "metered",
+      "signatureVersion": 2,
+      "callId": "01M95GP5ARMPSESKEPHMQZ4Z2R"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/usage/summary",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP6MGR5TQKWN5TPHQEA7Y"
+    },
+    {
+      "method": "GET",
+      "path": "/portal/usage",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "traceId": "01M95GP6MGR5TQKWN5TMNN1B96"
+    },
+    {
+      "method": "DELETE",
+      "path": "/portal/keys/28/routes/45",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/open/v1/fe032-sample-e8ca69b9",
+      "status": 403,
+      "code": 80104,
+      "message": "未获授权访问此接口",
+      "traceId": "01M95GP86QNC6R1C00R1PA68VD",
+      "check": "after-unsubscribe",
+      "signatureVersion": 2,
+      "callId": "01M95GP87A08ZAMJZDVDN1DRA0"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": 204
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": 204
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "status": 204
+    }
+  ],
+  "steps": {
+    "1": {
+      "http": 204,
+      "oldSecretStatus": "revoked",
+      "afterLogin": true,
+      "buttonDisabled": true,
+      "screenshot": "01-revoked.png"
+    },
+    "2": {
+      "http": 401,
+      "code": 80102,
+      "route": "fe032.sample.e8ca69b9"
+    },
+    "3": {
+      "catalog": [
+        "usage.read",
+        "order.status",
+        "jiexi",
+        "fe032.sample.e8ca69b9"
+      ],
+      "excluded": [
+        {
+          "code": "fe032.private.e8ca69b9",
+          "visibility": "private",
+          "status": "enabled"
+        },
+        {
+          "code": "fe032.disabled.e8ca69b9",
+          "visibility": "public",
+          "status": "disabled"
+        }
+      ]
+    },
+    "4": {
+      "subscribed": 201,
+      "repeat": 409,
+      "message": "路由已订阅",
+      "grantId": 45,
+      "routeId": 38,
+      "screenshots": ["04-subscribed.png", "04-duplicate-409.png"]
+    },
+    "5": {
+      "unsubscribed": 204,
+      "absentFromGrants": true,
+      "call": 403,
+      "code": 80104
+    },
+    "6": {
+      "visibleKeyIds": [28],
+      "foreignKeyInList": false,
+      "foreignListHttp": 404,
+      "foreignSubscribeHttp": 404
+    },
+    "7": {
+      "http": 200,
+      "upstreamCalls": 1,
+      "route": "fe032.sample.e8ca69b9",
+      "callId": "01M95GP5ARMPSESKEPHMQZ4Z2R",
+      "traceId": "01M95GP5AHGDNT1Z3H1NGBE7RJ",
+      "total": 1,
+      "priceCents": 125,
+      "expectedCents": 125,
+      "observedCents": 125,
+      "summaryCents": 125,
+      "screenshot": "07-metered-usage.png"
+    }
+  },
+  "extras": {
+    "docsNotice": true,
+    "noIssuedSecretInUrlLocalStorageDomOrConsole": true
+  },
+  "finishedAt": "2026-12-06T11:09:11.656Z"
+}

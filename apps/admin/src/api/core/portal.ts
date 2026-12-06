@@ -8,7 +8,9 @@ import type {
   PortalKeyUpdate,
   PortalListedKey,
   PortalMeta,
+  PortalPublicRoute,
   PortalRedeemResult,
+  PortalRouteGrant,
   PortalUsagePage,
   PortalUsageQuery,
   PortalUsageSummary,
@@ -56,6 +58,21 @@ export const revokePortalKeySecretApi = (id: number, secretId: number) =>
   requestClient.post<undefined>(
     `/portal/keys/${id}/secrets/${secretId}/revoke`,
     undefined,
+    write,
+  );
+export const getPortalRoutesApi = () =>
+  requestClient.get<PortalPublicRoute[]>('/portal/routes', read);
+export const getPortalKeyRoutesApi = (id: number) =>
+  requestClient.get<PortalRouteGrant[]>(`/portal/keys/${id}/routes`, read);
+export const subscribePortalKeyRouteApi = (id: number, routeId: number) =>
+  requestClient.post<PortalRouteGrant>(
+    `/portal/keys/${id}/routes`,
+    { route_id: routeId },
+    write,
+  );
+export const unsubscribePortalKeyRouteApi = (id: number, grantId: number) =>
+  requestClient.delete<undefined>(
+    `/portal/keys/${id}/routes/${grantId}`,
     write,
   );
 export const getPortalUsageApi = (query: PortalUsageQuery) =>

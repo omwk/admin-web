@@ -1,3 +1,5 @@
+import type { GatewayBillingMode } from './gateway';
+
 export interface PortalAccount {
   balance_cents: number;
   key_count: number;
@@ -52,6 +54,31 @@ export type PortalKeyUpdate = {
   spend_limit_monthly_cents?: number;
   status?: PortalKey['status'];
 };
+
+export interface PortalPublicRoute {
+  billing_mode: GatewayBillingMode;
+  code: string;
+  currency: string;
+  id: number;
+  method: string;
+  name: string;
+  path: string;
+  price_cents: number;
+  route_group: string;
+  units_per_call: number;
+}
+
+export interface PortalRouteGrant {
+  grant_id: number;
+  method: string;
+  path: string;
+  quota_daily: number;
+  quota_monthly: number;
+  route_code: string;
+  route_id: number;
+  route_name: string;
+  status: 'active' | 'suspended';
+}
 
 export interface PortalUsage {
   called_at: string;
