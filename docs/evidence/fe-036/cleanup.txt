@@ -1,0 +1,73 @@
+Local development PostgreSQL commercehub_test. Maintenance scoped to tenant default / docs-e2e.
+Command: Get-Content -Raw fe036-cleanup.sql | docker exec -i deploy-postgres-1 psql -X -v ON_ERROR_STOP=1 -U commercehub_test -d commercehub_test
+BEGIN
+SET
+SELECT 1
+DO
+ locked_user 
+-------------
+         195
+(1 row)
+
+SELECT 1
+SELECT 1
+SELECT 1
+SELECT 17
+CREATE VIEW
+DO
+DELETE 17
+DELETE 10
+DELETE 0
+DELETE 1
+DELETE 1
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 1
+DELETE 1
+DELETE 1
+DELETE 1
+DELETE 0
+DELETE 19
+DELETE 1
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+CREATE VIEW
+      item       | remaining 
+-----------------+-----------
+ user            |         0
+ key             |         0
+ secret          |         0
+ subscription    |         0
+ billing_account |         0
+ wallet          |         0
+ wallet_txn      |         0
+ session         |         0
+ auth_token      |         0
+ audit           |         0
+ idempotency     |         0
+ api_call        |         0
+ api_call_log    |         0
+ api_call_meter  |         0
+ client_spend    |         0
+ charge          |         0
+ entitlement     |         0
+ unit_txn        |         0
+(18 rows)
+
+DO
+COMMIT
+Redis DEL followed by EXISTS on captured session-family, refresh-marker, identity-cache, portal-throttle and gateway keys: deleted=31 remaining=0.
+user|0
+key|0
+key_secret|0
+subscription|0
+billing_account|0
+wallet|0
+wallet_txn|0
+session|0
+audit|0
+api_call_log|0

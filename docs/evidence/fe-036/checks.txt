@@ -1,0 +1,16 @@
+FE-036 前端检查（2026-12-08）
+
+pnpm lint → exit 0，格式检查通过。日志仍有 Invalid icon name 提示。
+pnpm check:type → exit 0，38/38 tasks。
+pnpm test:unit → exit 0，187/187 files，1330/1330 tests。
+pnpm build → exit 0，11/11 tasks，管理端 Vite 产物已生成。
+
+门户专项命令
+pnpm exec vitest run --dom apps/admin/src/api/__tests__/portal.test.ts apps/admin/src/router/__tests__/portal-routes.test.ts apps/admin/src/views/portal/shared/__tests__/format.test.ts
+exit 0，3/3 files，6/6 tests
+- apps/admin/src/api/__tests__/portal.test.ts  2 passed
+- apps/admin/src/router/__tests__/portal-routes.test.ts  1 passed
+- apps/admin/src/views/portal/shared/__tests__/format.test.ts  3 passed
+
+真实试调对应的 api_call_log（清理前）
+status_code=200 billed=false charge_source=manual_test cost_cents=0 rows=1
