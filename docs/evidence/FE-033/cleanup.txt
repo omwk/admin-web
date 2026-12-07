@@ -1,0 +1,215 @@
+Database: commercehub_test
+Run: FE-033-1796622560948
+BEGIN
+SET
+SET
+DO
+SELECT 1
+SELECT 1
+SELECT 2
+SELECT 2
+DELETE|credential_audit|0
+DELETE|audit_log|9
+DELETE|api_call_log|0
+DELETE|api_call_meter|0
+DELETE|call_charge|0
+DELETE|api_call|0
+ALTER TABLE
+DELETE|wallet_txn|1
+ALTER TABLE
+DELETE|recharge_code|3
+DELETE|api_client_route|0
+DELETE|api_client_resource_grant|0
+DELETE|client_spend|0
+DELETE|api_client_secret|2
+DELETE|api_client|2
+DELETE|wallet|1
+DELETE|billing_account|1
+DELETE|auth_token|1
+DELETE|sys_refresh_token|6
+DELETE|password_history|1
+DELETE|notification_preference|0
+DELETE|sys_user_channel|0
+DELETE|sys_user_role|1
+DELETE|sys_role_permission|1
+DELETE|sys_role_menu|3
+DELETE|sys_role_dept|0
+DELETE|sys_role|1
+DELETE|sys_user|1
+DELETE|idempotency_key|2
+COMMIT
+CHECK|credential_audit|0
+CHECK|audit_log|0
+CHECK|api_call_log|0
+CHECK|api_call_meter|0
+CHECK|call_charge|0
+CHECK|api_call|0
+CHECK|wallet_txn|0
+CHECK|recharge_code|0
+CHECK|api_client_route|0
+CHECK|api_client_resource_grant|0
+CHECK|client_spend|0
+CHECK|api_client_secret|0
+CHECK|api_client|0
+CHECK|wallet|0
+CHECK|billing_account|0
+CHECK|auth_token|0
+CHECK|sys_refresh_token|0
+CHECK|password_history|0
+CHECK|notification_preference|0
+CHECK|sys_user_channel|0
+CHECK|sys_user_role|0
+CHECK|sys_role_permission|0
+CHECK|sys_role_menu|0
+CHECK|sys_role_dept|0
+CHECK|sys_role|0
+CHECK|sys_user|0
+CHECK|idempotency_key|0
+TRIGGER|wallet_txn_append_only|O
+Database: commercehub_test
+Run: FE-033-1796638957976
+BEGIN
+SET
+SET
+DO
+SELECT 1
+SELECT 1
+SELECT 2
+SELECT 2
+DELETE|credential_audit|0
+DELETE|audit_log|11
+DELETE|api_call_log|1
+DELETE|api_call_meter|1
+DELETE|call_charge|1
+DELETE|api_call|1
+ALTER TABLE
+DELETE|wallet_txn|4
+ALTER TABLE
+DELETE|recharge_code|3
+DELETE|api_client_route|1
+DELETE|api_client_resource_grant|0
+DELETE|client_spend|1
+DELETE|api_client_secret|2
+DELETE|api_client|2
+DELETE|wallet|1
+DELETE|billing_account|1
+DELETE|auth_token|1
+DELETE|sys_refresh_token|10
+DELETE|password_history|1
+DELETE|notification_preference|0
+DELETE|sys_user_channel|0
+DELETE|sys_user_role|1
+DELETE|sys_role_permission|1
+DELETE|sys_role_menu|3
+DELETE|sys_role_dept|0
+DELETE|sys_role|1
+DELETE|sys_user|1
+DELETE|idempotency_key|4
+COMMIT
+CHECK|credential_audit|0
+CHECK|audit_log|0
+CHECK|api_call_log|0
+CHECK|api_call_meter|0
+CHECK|call_charge|0
+CHECK|api_call|0
+CHECK|wallet_txn|0
+CHECK|recharge_code|0
+CHECK|api_client_route|0
+CHECK|api_client_resource_grant|0
+CHECK|client_spend|0
+CHECK|api_client_secret|0
+CHECK|api_client|0
+CHECK|wallet|0
+CHECK|billing_account|0
+CHECK|auth_token|0
+CHECK|sys_refresh_token|0
+CHECK|password_history|0
+CHECK|notification_preference|0
+CHECK|sys_user_channel|0
+CHECK|sys_user_role|0
+CHECK|sys_role_permission|0
+CHECK|sys_role_menu|0
+CHECK|sys_role_dept|0
+CHECK|sys_role|0
+CHECK|sys_user|0
+CHECK|idempotency_key|0
+TRIGGER|wallet_txn_append_only|O
+Database: commercehub_test
+Run: FE-033-1796639092312
+BEGIN
+SET
+SET
+DO
+SELECT 1
+SELECT 1
+SELECT 2
+SELECT 2
+DELETE|credential_audit|0
+DELETE|audit_log|11
+DELETE|api_call_log|1
+DELETE|api_call_meter|1
+DELETE|call_charge|1
+DELETE|api_call|1
+ALTER TABLE
+DELETE|wallet_txn|4
+ALTER TABLE
+DELETE|recharge_code|4
+DELETE|api_client_route|1
+DELETE|api_client_resource_grant|0
+DELETE|client_spend|1
+DELETE|api_client_secret|2
+DELETE|api_client|2
+DELETE|wallet|1
+DELETE|billing_account|1
+DELETE|auth_token|1
+DELETE|sys_refresh_token|10
+DELETE|password_history|1
+DELETE|notification_preference|0
+DELETE|sys_user_channel|0
+DELETE|sys_user_role|1
+DELETE|sys_role_permission|1
+DELETE|sys_role_menu|3
+DELETE|sys_role_dept|0
+DELETE|sys_role|1
+DELETE|sys_user|1
+DELETE|idempotency_key|6
+COMMIT
+CHECK|credential_audit|0
+CHECK|audit_log|0
+CHECK|api_call_log|0
+CHECK|api_call_meter|0
+CHECK|call_charge|0
+CHECK|api_call|0
+CHECK|wallet_txn|0
+CHECK|recharge_code|0
+CHECK|api_client_route|0
+CHECK|api_client_resource_grant|0
+CHECK|client_spend|0
+CHECK|api_client_secret|0
+CHECK|api_client|0
+CHECK|wallet|0
+CHECK|billing_account|0
+CHECK|auth_token|0
+CHECK|sys_refresh_token|0
+CHECK|password_history|0
+CHECK|notification_preference|0
+CHECK|sys_user_channel|0
+CHECK|sys_user_role|0
+CHECK|sys_role_permission|0
+CHECK|sys_role_menu|0
+CHECK|sys_role_dept|0
+CHECK|sys_role|0
+CHECK|sys_user|0
+CHECK|idempotency_key|0
+TRIGGER|wallet_txn_append_only|O
+users|0
+billing_accounts|0
+wallets|0
+wallet_transactions|0
+recharge_codes|0
+invites|0
+roles|0
+clients|0
+audit|0
+sessions|0
+wallet_txn_append_only|O

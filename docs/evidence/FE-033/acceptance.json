@@ -1,0 +1,602 @@
+{
+  "run": "FE-033-1796639092312",
+  "checks": {
+    "1": {
+      "result": "pass",
+      "evidence": {
+        "defaultLanding": "/dashboard",
+        "sidebarStart": "/profile",
+        "routes": [
+          {
+            "path": "/billing/wallets",
+            "component": "billing/wallets/index"
+          },
+          {
+            "path": "/billing/codes",
+            "component": "billing/codes/index"
+          }
+        ]
+      }
+    },
+    "2": {
+      "result": "pass",
+      "evidence": {
+        "headers": ["用户", "余额", "冻结", "状态", "更新时间", "操作"]
+      }
+    },
+    "3": {
+      "result": "pass",
+      "evidence": {
+        "ownerUserId": 191,
+        "wallet": 32,
+        "account": 26,
+        "openingBalanceCents": 0,
+        "repeatedWallet": 32,
+        "screenshot": "03-wallet-open.png"
+      }
+    },
+    "4": {
+      "result": "pass",
+      "evidence": {
+        "wallet": 32,
+        "balanceCents": 1000,
+        "transaction": {
+          "id": 17,
+          "type": "topup",
+          "amountCents": 1000
+        },
+        "screenshot": "04-wallet-topup.png"
+      }
+    },
+    "5": {
+      "result": "pass",
+      "evidence": {
+        "inputs": ["0", "-1", "1.001"],
+        "rechargeRequests": 0,
+        "visibleError": "金额须大于 0，且最多两位小数"
+      }
+    },
+    "6": {
+      "result": "pass",
+      "evidence": {
+        "types": ["topup", "freeze", "settle"],
+        "callId": "01M980KCCBF8F58PBT0BZGFZX4",
+        "copied": true
+      }
+    },
+    "7": {
+      "result": "pass",
+      "evidence": {
+        "count": 3,
+        "amountCents": 500,
+        "clipboardMatches": true,
+        "downloadMatches": true,
+        "screenshot": "07-recharge-code-delivery.png"
+      }
+    },
+    "8": {
+      "result": "pass",
+      "evidence": {
+        "tip": "兑换码仅展示本次。关闭后无法再次查看。",
+        "cleartextInList": false,
+        "cleartextInBrowserStorageOrURL": false
+      }
+    },
+    "9": {
+      "result": "pass",
+      "evidence": {
+        "used": 11,
+        "usedByApp": "01M980K07D678TTKJT5ENV1FM7",
+        "unused": [12, 13],
+        "expired": 14,
+        "all": [11, 12, 13, 14]
+      }
+    },
+    "10": {
+      "result": "pass",
+      "evidence": {
+        "client": 34,
+        "owner": "admin",
+        "initial": ["不限", "不限"],
+        "dailyCents": 100,
+        "monthlyCents": 1000
+      }
+    },
+    "11": {
+      "result": "pass",
+      "evidence": {
+        "role": "billing:wallet:list",
+        "projectedMenuPermissions": ["billing:wallet:list"],
+        "openAccount": false,
+        "recharge": false,
+        "generate": false,
+        "transactions": true,
+        "adminWalletOwner": 191
+      }
+    },
+    "setup": {
+      "result": "pass",
+      "evidence": {
+        "invitation": 91,
+        "user": 191,
+        "role": 189,
+        "permissions": ["billing:wallet:list"]
+      }
+    },
+    "portal": {
+      "result": "pass",
+      "evidence": {
+        "username": "bill-e2e",
+        "balanceCents": 1000
+      }
+    },
+    "key-setup": {
+      "result": "pass",
+      "evidence": {
+        "client": 35,
+        "app": "01M980K07D678TTKJT5ENV1FM7"
+      }
+    }
+  },
+  "responses": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980HZ57MKD43PQBNWE5ZQZ9"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/menus",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J01KF3PJDXHFD40TKVY9"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/menus",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J029TWN1TAH20QD1WVEC"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/permissions",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J0PC22S34EZBRHBRFEK7"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/depts",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J19E4317S3Z5TY2JAPT5"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/roles",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J1WDN5ATT16498CEND82"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/roles/189/menus",
+      "status": 204,
+      "message": ""
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/roles/189/permissions",
+      "status": 204,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/roles/189/permissions",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J3SEQJH1TS57YRFBV1G5"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/invites",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J4CKNJYVQEVZ5DTSQVP0"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/invite/accept",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J4Z57WR164JTQQV06HCJ"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/wallets",
+      "request": {
+        "owner_user_id": 191
+      },
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J9GR5NPZRKAVV5JEZDFR",
+      "response": {
+        "id": 32,
+        "account_id": 26,
+        "balance_cents": 0
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/wallets",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980J9K41915AD89S8E4331R"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/wallets",
+      "request": {
+        "owner_user_id": 191
+      },
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JBA8GPG9722C9D376F8V",
+      "response": {
+        "id": 32,
+        "account_id": 26,
+        "balance_cents": 0
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/wallets/32/recharge",
+      "request": {
+        "amount_cents": 1000,
+        "note": "FE-033-1796639092312 recharge"
+      },
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JCMYHNSBC57P3S79BC6H",
+      "response": {
+        "balance_cents": 1000
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/wallets/32/txns",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JE176HBTA0V8MAPGR83B",
+      "response": [
+        {
+          "id": 17,
+          "type": "topup",
+          "amount_cents": 1000,
+          "balance_after_cents": 1000
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JH8VYP34HH1SKFVCG9RC"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/portal/account",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JK8BBVHQHKBPEBW5JGXD",
+      "response": {
+        "balance_cents": 1000
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/recharge-codes",
+      "request": {
+        "amount_cents": 500,
+        "count": 3
+      },
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JPKRJVZ80F0MPVQVSMRY",
+      "response": {
+        "ids": [11, 12, 13],
+        "cleartextCount": 3
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/recharge-codes",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JQYEW3HBJ6V0YHQ1QG2S"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/api-clients",
+      "request": {
+        "name": "FE-033-1796639092312",
+        "ip_whitelist": [],
+        "owner_user_id": 1
+      },
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JQZ7907TE2019WWJ4GXC"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/api-clients/34",
+      "request": {
+        "ip_whitelist": [],
+        "name": "FE-033-1796639092312",
+        "spend_limit_daily_cents": 100,
+        "spend_limit_monthly_cents": 1000,
+        "status": "active",
+        "version": 1
+      },
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JV109QGPQW6CE3HDP02H",
+      "response": {
+        "spend_limit_daily_cents": 100,
+        "spend_limit_monthly_cents": 1000
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/menus",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JWGCYSAQD97160DZJRQX"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/recharge-codes",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980JZN1TX0A5FMF9PR5YF1Y"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/portal/keys",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980K078P52WRMYD5HQ6TWK9"
+    },
+    {
+      "method": "POST",
+      "path": "/open/v1/recharge-code",
+      "request": {
+        "code": "[redacted]"
+      },
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980K091CAG0V3RXM7D7JHKF",
+      "response": {
+        "balance_cents": 1500
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/recharge-codes?page=1&page_size=20&status=used",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980K34AZMG27X2NXD5VVCE2",
+      "response": {
+        "total": 1,
+        "rows": [
+          {
+            "id": 11,
+            "status": "used",
+            "used_by_app_id": "01M980K07D678TTKJT5ENV1FM7"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/recharge-codes?page=1&page_size=20&status=unused",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980K3Q0W7PQWYEPMMXPN2N5",
+      "response": {
+        "total": 2,
+        "rows": [
+          {
+            "id": 13,
+            "status": "unused",
+            "used_by_app_id": ""
+          },
+          {
+            "id": 12,
+            "status": "unused",
+            "used_by_app_id": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/recharge-codes",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980K3RJW2JBYFJW3ZYYMNX9"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/recharge-codes?page=1&page_size=20&status=expired",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980KAGASYPRW1HJKWP60621",
+      "response": {
+        "total": 1,
+        "rows": [
+          {
+            "id": 14,
+            "status": "expired",
+            "used_by_app_id": ""
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/recharge-codes?page=1&page_size=20&status=",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980KB46Z9MEKX00H7PV3PYQ",
+      "response": {
+        "total": 4,
+        "rows": [
+          {
+            "id": 14,
+            "status": "expired",
+            "used_by_app_id": ""
+          },
+          {
+            "id": 13,
+            "status": "unused",
+            "used_by_app_id": ""
+          },
+          {
+            "id": 12,
+            "status": "unused",
+            "used_by_app_id": ""
+          },
+          {
+            "id": 11,
+            "status": "used",
+            "used_by_app_id": "01M980K07D678TTKJT5ENV1FM7"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/portal/routes",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980KBRR7V22CX6MG9CQCQMY"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/portal/keys/35/routes",
+      "status": 201,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980KBS7P4NK3BEX4Q0VWEXE"
+    },
+    {
+      "method": "GET",
+      "path": "/open/v1/jiexi?msg=https%3A%2F%2Fv.douyin.com%2Fn4lnSBG9ylw%2F&type=json",
+      "request": {
+        "msg": "https://v.douyin.com/n4lnSBG9ylw/",
+        "type": "json"
+      },
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980KCBV10P597S46VCBAVD5",
+      "call_id": "01M980KCCBF8F58PBT0BZGFZX4"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/wallets/32/txns",
+      "status": 200,
+      "code": 0,
+      "message": "ok",
+      "trace_id": "01M980KEYJ5WCPJ5NJN35J71S9",
+      "response": [
+        {
+          "id": 20,
+          "type": "settle",
+          "amount_cents": 1,
+          "balance_after_cents": 1499,
+          "call_id": "01M980KCCBF8F58PBT0BZGFZX4"
+        },
+        {
+          "id": 19,
+          "type": "freeze",
+          "amount_cents": 1,
+          "balance_after_cents": 1500,
+          "call_id": "01M980KCCBF8F58PBT0BZGFZX4"
+        },
+        {
+          "id": 18,
+          "type": "topup",
+          "amount_cents": 500,
+          "balance_after_cents": 1500
+        },
+        {
+          "id": 17,
+          "type": "topup",
+          "amount_cents": 1000,
+          "balance_after_cents": 1000
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "status": 204,
+      "message": ""
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "status": 204,
+      "message": ""
+    }
+  ],
+  "resources": {
+    "codes": [11, 12, 13, 14],
+    "role": 189,
+    "invite": 91,
+    "user": 191,
+    "wallet": 32,
+    "account": 26,
+    "client": 34,
+    "app": "01M980JR2NCGFW9SE7YKGA9YFJ",
+    "portalClient": 35,
+    "portalApp": "01M980K07D678TTKJT5ENV1FM7",
+    "call": "01M980KCCBF8F58PBT0BZGFZX4"
+  }
+}
