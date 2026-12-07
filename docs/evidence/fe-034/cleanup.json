@@ -1,0 +1,31 @@
+{
+  "database": "commercehub_test",
+  "deleted": {
+    "audit_log": 4,
+    "sys_refresh_token": 3,
+    "notify_outbox": 1,
+    "notify_delivery": 1,
+    "wallet": 1,
+    "billing_account": 1,
+    "auth_token": 1,
+    "sys_user_role": 0,
+    "sys_user_channel": 0,
+    "notification_preference": 0,
+    "password_history": 1,
+    "sys_user": 1
+  },
+  "remaining": {
+    "audit_log": 0,
+    "sys_refresh_token": 0,
+    "notify_outbox": 0,
+    "notify_delivery": 0,
+    "wallet": 0,
+    "billing_account": 0,
+    "auth_token": 0,
+    "sys_user_role": 0,
+    "sys_user_channel": 0,
+    "notification_preference": 0,
+    "password_history": 0,
+    "sys_user": 0
+  }
+}

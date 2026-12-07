@@ -1,0 +1,2 @@
+PASS admin: /home，侧栏显示「计费管理」
+PASS ordinary user: /portal/overview，后台菜单数为 0
