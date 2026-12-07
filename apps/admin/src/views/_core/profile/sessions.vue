@@ -2,7 +2,7 @@
 import type { IdentitySession } from '#/api/model/identity';
 
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -30,6 +30,10 @@ import { formatDateTime } from '#/utils/datetime';
 
 defineOptions({ name: 'MySessions' });
 const auth = useAuthStore();
+const route = useRoute();
+const profileBase = computed(() =>
+  route.path.startsWith('/portal') ? '/portal' : '',
+);
 const sessions = ref<IdentitySession[]>([]);
 const page = ref(1);
 const total = ref(0);
@@ -129,7 +133,7 @@ onUnmounted(() => {
 
 <template>
   <Page title="我的会话" description="查看登录设备，管理各设备的登录会话。">
-    <RouterLink to="/profile">
+    <RouterLink :to="`${profileBase}/profile`">
       <Button class="mb-4">返回个人资料</Button>
     </RouterLink>
     <Alert v-if="error" :message="error" type="error" show-icon class="mb-4" />

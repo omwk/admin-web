@@ -38,6 +38,24 @@ const portalRoutes: RouteRecordRaw[] = [
         component: () => import('#/views/portal/docs/index.vue'),
         meta: { title: '文档' },
       },
+      {
+        path: 'profile',
+        name: 'PortalProfile',
+        component: () => import('#/views/_core/profile/index.vue'),
+        meta: { title: '个人资料' },
+      },
+      {
+        path: 'profile/sessions',
+        name: 'PortalProfileSessions',
+        component: () => import('#/views/_core/profile/sessions.vue'),
+        meta: { title: '我的会话' },
+      },
+      {
+        path: 'profile/notifications',
+        name: 'PortalProfileNotifications',
+        component: () => import('#/views/_core/profile/notifications.vue'),
+        meta: { title: '通知方式' },
+      },
     ],
   },
 ];

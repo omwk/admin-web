@@ -18,7 +18,10 @@ const state = vi.hoisted(() => ({
 vi.mock('@vben/common-ui', () => ({
   Page: { template: '<main><slot /></main>' },
 }));
-vi.mock('vue-router', () => ({ RouterLink: { template: '<a><slot /></a>' } }));
+vi.mock('vue-router', () => ({
+  RouterLink: { template: '<a><slot /></a>' },
+  useRoute: () => ({ path: '/profile/sessions' }),
+}));
 vi.mock('#/auth/token', () => ({ getCurrentSessionId: () => 'current-sid' }));
 vi.mock('#/store/auth', () => ({
   useAuthStore: () => ({ logoutAll: state.logoutAll }),

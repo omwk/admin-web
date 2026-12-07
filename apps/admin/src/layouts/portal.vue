@@ -28,7 +28,7 @@ const navigation = [
 ];
 
 async function handleAccountMenu({ key }: { key?: number | string }) {
-  if (key === 'profile') await router.push('/profile');
+  if (key === 'profile') await router.push('/portal/profile');
   if (key === 'logout') await authStore.logout();
 }
 </script>

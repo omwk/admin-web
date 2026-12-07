@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { IdentityUser } from '#/api/model/identity';
 
-import { onMounted, onUnmounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 import { useUserStore } from '@vben/stores';
@@ -19,6 +19,10 @@ import PasswordSetting from './password-setting.vue';
 
 defineOptions({ name: 'PersonalProfile' });
 const profile = ref<IdentityUser>();
+const route = useRoute();
+const profileBase = computed(() =>
+  route.path.startsWith('/portal') ? '/portal' : '',
+);
 const loading = ref(false);
 const error = ref('');
 const activeTab = ref('basic');
@@ -57,7 +61,7 @@ onUnmounted(() => {
     title="个人资料"
     description="管理基本信息、登录密码、通知方式和设备会话。"
   >
-    <RouterLink to="/profile/sessions">
+    <RouterLink :to="`${profileBase}/profile/sessions`">
       <Button class="mb-4">我的会话</Button>
     </RouterLink>
     <Alert v-if="error" :message="error" type="error" show-icon class="mb-4">

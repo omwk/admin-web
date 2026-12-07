@@ -6,7 +6,7 @@ import type {
 } from '#/api/model/notification';
 
 import { computed, onMounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 
 import {
   Alert,
@@ -31,6 +31,10 @@ import { getMyProfileApi } from '#/api/core/self-service';
 import { notificationError } from '#/api/notification-safety';
 
 defineProps<{ embedded?: boolean }>();
+const route = useRoute();
+const profileBase = computed(() =>
+  route.path.startsWith('/portal') ? '/portal' : '',
+);
 const options: {
   channel: PersonalNotificationChannel;
   label: string;
@@ -216,7 +220,7 @@ onMounted(load);
 <template>
   <div data-testid="personal-notifications">
     <Space class="mb-4" wrap>
-      <RouterLink v-if="!embedded" to="/profile">
+      <RouterLink v-if="!embedded" :to="`${profileBase}/profile`">
         <Button>基本资料</Button>
       </RouterLink>
       <RouterLink to="/system/notifications/preferences">
@@ -238,7 +242,7 @@ onMounted(load);
         <p class="mt-3 text-gray-500">
           通知邮件使用账号邮箱，仅可在基本资料中修改。
         </p>
-        <RouterLink to="/profile" class="text-primary">
+        <RouterLink :to="`${profileBase}/profile`" class="text-primary">
           前往基本资料
         </RouterLink>
       </Card>
