@@ -1,0 +1,18 @@
+PASS docs-e2e 真实登录
+PASS 真实详情 usage.read: date / query / required=false
+PASS 真实详情 order.status: id / path / required=true
+PASS 建 Key
+PASS 无订阅时无可用调试按钮并显示提示，API 返回 403/80104
+PASS 网关错误码 HTTP 401：无效签名=80102，过期时间戳和重复 nonce=80103
+PASS 真实订阅 jiexi
+PASS 快速开始三步跳转，canonical 9 行，Node.js / Python 可复制，错误码文案已呈现
+PASS 展开参数表来自真实详情，参数 type, msg
+PASS 请填写必填参数 msg，网络请求 0
+PASS 余额前后相同 {"before":{"balance_cents":0,"frozen_cents":0,"account_month_spent_cents":0,"key_month_spent_cents":0},"after":{"balance_cents":0,"frozen_cents":0,"account_month_spent_cents":0,"key_month_spent_cents":0}}
+试调结果 HTTP 200 / gateway 200 / error_code=0 / test=true / billed=false / latency_ms=1442
+截图隐藏可能含敏感值的响应体，真实响应已通过剪贴板逐值比对
+PASS 真实代理响应 200，剪贴板 JSON 逐值一致，UI 标记不计费
+PASS Body 不是有效的 JSON，网络请求 0
+PASS Body 必须是 JSON 对象，网络请求 0
+非法 JSON 仅在浏览器将真实详情的 method 改为 POST，未发送试调请求
+PASS 当前会话已注销

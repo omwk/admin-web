@@ -68,6 +68,45 @@ export interface PortalPublicRoute {
   units_per_call: number;
 }
 
+export interface PortalRouteParameter {
+  description: string;
+  example: string;
+  in: 'body' | 'path' | 'query';
+  name: string;
+  required: boolean;
+  type: string;
+}
+
+export interface PortalRouteDetail extends PortalPublicRoute {
+  parameters: PortalRouteParameter[];
+  sample: {
+    body: Record<string, unknown>;
+    query: Record<string, unknown>;
+  };
+}
+
+export interface PortalTryInput {
+  body?: Record<string, unknown>;
+  path?: string;
+  query?: Record<string, string>;
+  route_id: number;
+}
+
+export interface PortalTryResult {
+  billing: {
+    billed: boolean;
+    mode: string;
+    units: number;
+  };
+  call_id: string;
+  error_code: number;
+  latency_ms: number;
+  response: unknown;
+  status_code: number;
+  test: boolean;
+  truncated: boolean;
+}
+
 export interface PortalRouteGrant {
   grant_id: number;
   method: string;
