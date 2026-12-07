@@ -73,9 +73,7 @@ function createRouterGuard(router: Router) {
       let path = to.path;
       if (to.path === preferences.app.defaultHomePath) {
         path =
-          accessStore.accessMenus.length === 0
-            ? '/portal/overview'
-            : '/dashboard';
+          accessStore.accessMenus.length === 0 ? '/portal/overview' : '/home';
       }
       return { path, hash: to.hash, query: to.query, replace: true };
     } catch (error) {
