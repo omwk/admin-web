@@ -91,7 +91,6 @@ const columns = [
   { dataIndex: 'path', title: '路径' },
   { dataIndex: 'route_name', title: '名称', width: 180 },
   { dataIndex: 'billing', title: '计费', width: 100 },
-  { dataIndex: 'parameter_count', title: '参数数', width: 90 },
   { dataIndex: 'actions', title: '操作', width: 100 },
 ];
 
@@ -203,6 +202,7 @@ const canonicalExample = [
   '<timestamp>',
   '<nonce>',
   '<sha256hex(body)>',
+  '',
   'v2',
   '<APP_ID>',
   '<IDEMPOTENCY_KEY>',
@@ -321,8 +321,18 @@ const appId = '<APP_ID>';
 const idempotencyKey = '<IDEMPOTENCY_KEY>';
 const secret = '<KEY_SECRET_PLACEHOLDER>';
 const canonical =
-  [method, path, query, ts, nonce, bodyHash].join('\\n') +
-  ['', 'v2', appId, idempotencyKey].join('\\n');
+  [
+    method,
+    path,
+    query,
+    ts,
+    nonce,
+    bodyHash,
+    '',
+    'v2',
+    appId,
+    idempotencyKey,
+  ].join('\\n');
 const signature = crypto
   .createHmac('sha256', secret)
   .update(canonical)
@@ -338,7 +348,7 @@ body_hash = hashlib.sha256(b'').hexdigest()
 app_id = '<APP_ID>'
 idem = '<IDEMPOTENCY_KEY>'
 secret = '<KEY_SECRET_PLACEHOLDER>'
-canonical = "\\n".join([method, path, query, ts, nonce, body_hash]) + f"\\nv2\\n{app_id}\\n{idem}"
+canonical = "\\n".join([method, path, query, ts, nonce, body_hash, "", "v2", app_id, idem])
 signature = base64.b64encode(hmac.new(secret.encode(), canonical.encode(), hashlib.sha256).digest()).decode()`;
 
 onMounted(() => void load());
@@ -459,9 +469,6 @@ onMounted(() => void load());
         <template #bodyCell="{ column, record }">
           <template v-if="column.dataIndex === 'billing'">
             {{ billingText(record as SubscribedRoute) }}
-          </template>
-          <template v-else-if="column.dataIndex === 'parameter_count'">
-            {{ details[record.route_id]?.parameters.length ?? '—' }}
           </template>
           <Button
             v-else-if="column.dataIndex === 'actions'"
