@@ -49,6 +49,8 @@ export const componentRegistry: ComponentRecordType = {
     import('#/views/open-platform/calls/index.vue'),
   'open-platform/usage/index': () =>
     import('#/views/open-platform/usage/index.vue'),
+  'billing/wallets/index': () => import('#/views/billing/wallets/index.vue'),
+  'billing/codes/index': () => import('#/views/billing/codes/index.vue'),
   'integration/definitions/index': () =>
     import('#/views/integration/definitions/index.vue'),
   'integration/endpoints/index': () =>

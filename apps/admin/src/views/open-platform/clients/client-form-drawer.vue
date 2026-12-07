@@ -18,6 +18,7 @@ import {
   createGatewayClientApi,
   updateGatewayClientApi,
 } from '#/api/core/gateway';
+import { parseCents } from '#/views/billing/shared/money';
 
 import {
   gatewayClientSaveError,
@@ -40,6 +41,8 @@ const draft = reactive({
   ip_whitelist: '',
   name: '',
   owner_user_id: undefined as number | undefined,
+  spend_limit_daily: '0',
+  spend_limit_monthly: '0',
   status: 'active' as GatewayClient['status'],
 });
 const busy = ref(false);
@@ -53,6 +56,12 @@ watch(
     draft.name = client?.name ?? '';
     draft.ip_whitelist = client?.ip_whitelist?.join('\n') ?? '';
     draft.owner_user_id = client?.owner_user_id;
+    draft.spend_limit_daily = String(
+      (client?.spend_limit_daily_cents ?? 0) / 100,
+    );
+    draft.spend_limit_monthly = String(
+      (client?.spend_limit_monthly_cents ?? 0) / 100,
+    );
     draft.status = client?.status ?? 'active';
     error.value = '';
   },
@@ -91,6 +100,15 @@ async function save() {
   }
   const client = props.client;
   const ip_whitelist = parseIpWhitelist(draft.ip_whitelist);
+  const spendLimitDailyCents = parseCents(draft.spend_limit_daily, true);
+  const spendLimitMonthlyCents = parseCents(draft.spend_limit_monthly, true);
+  if (
+    spendLimitDailyCents === undefined ||
+    spendLimitMonthlyCents === undefined
+  ) {
+    error.value = '日/月消费限额须为 0 或最多两位小数的金额';
+    return;
+  }
   if (client?.ip_whitelist.length && ip_whitelist.length === 0) {
     busy.value = true;
     const confirmed = await confirmAllowAllIps();
@@ -104,6 +122,8 @@ async function save() {
       await updateGatewayClientApi(client.id, {
         ip_whitelist,
         name: draft.name.trim(),
+        spend_limit_daily_cents: spendLimitDailyCents,
+        spend_limit_monthly_cents: spendLimitMonthlyCents,
         status: draft.status,
         version: client.version,
       });
@@ -179,6 +199,30 @@ async function save() {
             { label: '启用', value: 'active' },
             { label: '停用', value: 'suspended' },
           ]"
+        />
+      </Form.Item>
+      <Form.Item v-if="client" label="账户归属">
+        <Input
+          :value="
+            users.find((user: AdminUser) => user.id === client?.owner_user_id)
+              ?.username ?? '—'
+          "
+          aria-label="账户归属"
+          disabled
+        />
+      </Form.Item>
+      <Form.Item v-if="client" label="日消费限额" help="元，0 表示不限">
+        <Input
+          v-model:value="draft.spend_limit_daily"
+          aria-label="日消费限额（元）"
+          inputmode="decimal"
+        />
+      </Form.Item>
+      <Form.Item v-if="client" label="月消费限额" help="元，0 表示不限">
+        <Input
+          v-model:value="draft.spend_limit_monthly"
+          aria-label="月消费限额（元）"
+          inputmode="decimal"
         />
       </Form.Item>
     </Form>

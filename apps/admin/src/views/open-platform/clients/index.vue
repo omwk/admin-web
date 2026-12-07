@@ -34,6 +34,7 @@ import {
 import { hasPermission } from '#/auth/permission';
 import { formatDateTime } from '#/utils/datetime';
 import Forbidden from '#/views/_core/fallback/forbidden.vue';
+import { formatCents } from '#/views/billing/shared/money';
 
 import { gatewayErrorMessage } from '../shared/gateway-error';
 import ClientFormDrawer from './client-form-drawer.vue';
@@ -78,6 +79,9 @@ let stopCreatedTimer: (() => void) | undefined;
 const columns = [
   { dataIndex: 'name', title: '名称', width: 200 },
   { dataIndex: 'app_id', title: 'AppID', width: 260 },
+  { dataIndex: 'owner', title: '账户归属', width: 150 },
+  { dataIndex: 'spend_limit_daily_cents', title: '日消费限额', width: 140 },
+  { dataIndex: 'spend_limit_monthly_cents', title: '月消费限额', width: 140 },
   { dataIndex: 'status', title: '状态', width: 110 },
   { dataIndex: 'last_call', title: '最近调用', width: 190 },
   { dataIndex: 'actions', title: '操作', width: 500 },
@@ -87,6 +91,10 @@ const exampleUrl = computed(() => {
   const base = gatewayInfo.value?.public_base_url.replace(/\/+$/, '');
   return base ? `${base}/open/v1/usage` : '';
 });
+
+function formatLimit(cents: number | undefined) {
+  return cents ? `¥${formatCents(cents)}` : '不限';
+}
 
 function clearCreatedSecret() {
   stopCreatedTimer?.();
@@ -330,7 +338,7 @@ onBeforeUnmount(() => {
         :data-source="rows"
         :loading="loading"
         :pagination="false"
-        :scroll="{ x: 1160 }"
+        :scroll="{ x: 1570 }"
       >
         <template #emptyText>
           <Empty v-if="!loading && !error" description="暂无 API 客户端">
@@ -350,6 +358,20 @@ onBeforeUnmount(() => {
         <template #bodyCell="{ column, record }">
           <template v-if="column.dataIndex === 'app_id'">
             <span class="font-mono">{{ record.app_id }}</span>
+          </template>
+          <template v-else-if="column.dataIndex === 'owner'">
+            {{
+              users.find((user) => user.id === record.owner_user_id)
+                ?.username ?? '—'
+            }}
+          </template>
+          <template
+            v-else-if="
+              column.dataIndex === 'spend_limit_daily_cents' ||
+              column.dataIndex === 'spend_limit_monthly_cents'
+            "
+          >
+            {{ formatLimit(record[column.dataIndex]) }}
           </template>
           <template v-else-if="column.dataIndex === 'status'">
             <Tag :color="record.status === 'active' ? 'green' : 'default'">

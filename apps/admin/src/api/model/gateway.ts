@@ -15,11 +15,14 @@ export type GatewayBillingMode = 'free' | 'package' | 'per_call';
 export type GatewayRouteBillingMode = 'free' | 'per_call';
 
 export interface GatewayClient {
+  account_id?: number;
   app_id: string;
   id: number;
   ip_whitelist: string[];
   name: string;
   owner_user_id?: number;
+  spend_limit_daily_cents?: number;
+  spend_limit_monthly_cents?: number;
   status: GatewayStatus;
   version: number;
 }
@@ -65,6 +68,8 @@ export interface GatewayClientUpdate {
   ip_whitelist?: string[];
   name?: string;
   status?: GatewayStatus;
+  spend_limit_daily_cents?: number;
+  spend_limit_monthly_cents?: number;
   version: number;
 }
 

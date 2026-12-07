@@ -119,6 +119,8 @@ describe('gateway client edit drawer', () => {
       expect(api.update).toHaveBeenCalledWith(42, {
         ip_whitelist: ['10.0.0.0/8', '192.168.1.10'],
         name: '新名称',
+        spend_limit_daily_cents: 0,
+        spend_limit_monthly_cents: 0,
         status: 'active',
         version: 12,
       }),
@@ -141,11 +143,31 @@ describe('gateway client edit drawer', () => {
       expect(api.update).toHaveBeenCalledWith(42, {
         ip_whitelist: [],
         name: '旧名称',
+        spend_limit_daily_cents: 0,
+        spend_limit_monthly_cents: 0,
         status: 'active',
         version: 12,
       }),
     );
     expect(saved).toHaveBeenCalledOnce();
+  });
+
+  it('converts daily and monthly yuan limits to integer cents', async () => {
+    mount();
+    await nextTick();
+    fill(input('日消费限额（元）'), '12.34');
+    fill(input('月消费限额（元）'), '80');
+    await submit();
+
+    await vi.waitFor(() =>
+      expect(api.update).toHaveBeenCalledWith(
+        42,
+        expect.objectContaining({
+          spend_limit_daily_cents: 1234,
+          spend_limit_monthly_cents: 8000,
+        }),
+      ),
+    );
   });
 
   it('does not update when clearing the whitelist is cancelled', async () => {
